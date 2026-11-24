@@ -237,6 +237,10 @@
         <span>📱 活動當日自助報到</span>
         <span class="text-emerald-300">›</span>
       </button>
+      <button type="button" onclick="switchMainTab('manual'); closeMobileMenu();" class="w-full text-left flex items-center justify-between px-4 py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/30 font-bold text-sky-200 text-sm">
+        <span>📖 使用說明書</span>
+        <span class="text-sky-300">›</span>
+      </button>
       <button type="button" onclick="switchMainTab('admin'); closeMobileMenu();" class="w-full text-left flex items-center justify-between px-4 py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 font-bold text-indigo-200 text-sm">
         <span>🔒 工作人後台（點名／餐飲／總覽）</span>
         <span class="text-indigo-300">›</span>
@@ -258,8 +262,8 @@
   <!-- 主內容區 -->
   <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-    <!-- 四大功能主分頁導覽列 -->
-    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5" aria-label="主要功能選單">
+    <!-- 五大功能主分頁導覽列 -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-5" aria-label="主要功能選單">
       <button id="tab-home" type="button" onclick="switchMainTab('home')" class="tab-active px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2">
         <span>🏠</span>
         <span>營隊首頁</span>
@@ -272,7 +276,11 @@
         <span>📱</span>
         <span>自助報到</span>
       </button>
-      <button id="tab-admin" type="button" onclick="switchMainTab('admin')" class="tab-inactive-cosmic px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2">
+      <button id="tab-manual" type="button" onclick="switchMainTab('manual')" class="tab-inactive-cosmic px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2">
+        <span>📖</span>
+        <span>使用說明書</span>
+      </button>
+      <button id="tab-admin" type="button" onclick="switchMainTab('admin')" class="tab-inactive-cosmic col-span-2 sm:col-span-1 px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2">
         <span>🔒</span>
         <span>工作人後台</span>
       </button>
@@ -883,7 +891,46 @@
     </section>
 
     <!-- =====================================================================
-         分頁 3：工作人後台（彙整：活動當天點名報到、餐飲查詢與領餐核銷、Google Sheet 資料總覽）
+         分頁 3：使用說明書（嵌入 Notion 線上使用說明書）
+         ===================================================================== -->
+    <section id="panel-manual" class="space-y-6 hidden animate-fade-up">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold mb-2">
+              📖 系統操作指南
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">臺師大USR國中小自然科學實驗營｜使用說明書</h2>
+            <p class="text-sm text-slate-500 mt-1">包含學生、家長、各校師長承辦人員與工作人員完整操作圖文說明。</p>
+          </div>
+          <a
+            href="https://topaz-rosemary-f70.notion.site/40fbdc15ccf580f1bdbfd4acdc4dfea6"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shrink-0"
+          >
+            <span>🔗 在新視窗開啟說明書</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="mt-5 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+          <iframe
+            id="manual-notion-iframe"
+            src="https://topaz-rosemary-f70.notion.site/ebd//40fbdc15ccf580f1bdbfd4acdc4dfea6"
+            width="100%"
+            height="600"
+            frameborder="0"
+            allowfullscreen
+            title="臺師大USR國中小自然科學實驗營使用說明書"
+            class="w-full block"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         分頁 4：工作人後台（彙整：活動當天點名報到、餐飲查詢與領餐核銷、Google Sheet 資料總覽）
          ===================================================================== -->
     <section id="panel-admin" class="space-y-6 hidden animate-fade-up">
       <!-- 統一管理密碼鎖定畫面 -->
@@ -1875,6 +1922,7 @@
     const SHEET_OVERVIEW_PASSWORD = '2526';
     // 管理員全校總覽代碼永久固定為 999999（000000 絕不可作為管理員代碼）
     const ADMIN_ALL_SCHOOLS_CODE = '999999';
+    const MANUAL_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//40fbdc15ccf580f1bdbfd4acdc4dfea6';
 
     function isAdminAllSchoolsCode(code) {
       const c = String(code ?? '').trim();
@@ -2745,9 +2793,104 @@
       if (menu) menu.classList.add('hidden');
     }
 
+    function resetManualPageState(isEntering) {
+      const iframe = document.getElementById('manual-notion-iframe');
+      if (!iframe) return;
+      if (isEntering) {
+        iframe.src = MANUAL_NOTION_EMBED_URL;
+      } else {
+        iframe.src = 'about:blank';
+      }
+    }
+
+    function resetLookupPageState() {
+      resetStudentLookup();
+      resetSchoolLookup();
+      switchLookupMode('student', false);
+    }
+
+    function resetAdminPageState(shouldLock = true) {
+      const adminPwdInput = document.getElementById('admin-pwd-input');
+      const adminPwdErr = document.getElementById('admin-pwd-error');
+      if (adminPwdInput) adminPwdInput.value = '';
+      if (adminPwdErr) adminPwdErr.classList.add('hidden');
+
+      const sheetPwdInput = document.getElementById('sheet-pwd-input');
+      const sheetPwdErr = document.getElementById('sheet-pwd-error');
+      if (sheetPwdInput) sheetPwdInput.value = '';
+      if (sheetPwdErr) sheetPwdErr.classList.add('hidden');
+
+      const filterDefaults = [
+        ['dash-filter-school', 'ALL'],
+        ['dash-filter-status', 'ALL'],
+        ['dash-search-input', ''],
+        ['meal-filter-school', 'ALL'],
+        ['meal-filter-type', 'ALL'],
+        ['meal-filter-status', 'ALL'],
+        ['meal-search-input', ''],
+        ['sheet-filter-reg', 'ALL'],
+        ['sheet-filter-daystatus', 'ALL'],
+        ['sheet-filter-school', 'ALL'],
+        ['sheet-search-input', '']
+      ];
+      filterDefaults.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+
+      const drawer = document.getElementById('apps-script-drawer');
+      if (drawer) drawer.classList.add('hidden');
+
+      appState.adminSubTab = 'roster';
+
+      if (shouldLock) {
+        appState.adminUnlocked = false;
+        appState.sheetUnlocked = false;
+        appState.openDrawerAfterUnlock = false;
+        document.getElementById('admin-lock-screen')?.classList.remove('hidden');
+        document.getElementById('admin-unlocked-content')?.classList.add('hidden');
+        document.getElementById('sheet-lock-screen')?.classList.remove('hidden');
+        document.getElementById('sheet-unlocked-content')?.classList.add('hidden');
+      }
+    }
+
     function switchMainTab(tabName) {
+      const prevTab = appState.activeTab;
       appState.activeTab = tabName;
       const isHome = tabName === 'home';
+
+      // 切換功能分頁時，自動將離開或重新進入的頁面回復至初始狀態（清除輸入資料與查詢結果）
+      if (prevTab !== tabName) {
+        if (prevTab === 'home' || tabName === 'home') {
+          resetPosterMode();
+        }
+        if (prevTab === 'lookup' || tabName === 'lookup') {
+          resetLookupPageState();
+        }
+        if (prevTab === 'selfcheckin' || tabName === 'selfcheckin') {
+          resetSelfCheckinForm();
+        }
+        if (tabName === 'manual') {
+          resetManualPageState(true);
+        } else if (prevTab === 'manual') {
+          resetManualPageState(false);
+        }
+        if (prevTab === 'admin') {
+          resetAdminPageState(true);
+        }
+      } else {
+        if (tabName === 'home') resetPosterMode();
+        if (tabName === 'lookup') resetLookupPageState();
+        if (tabName === 'selfcheckin') resetSelfCheckinForm();
+        if (tabName === 'manual') {
+          resetManualPageState(false);
+          setTimeout(() => resetManualPageState(true), 0);
+        }
+        if (tabName === 'admin' && appState.adminUnlocked) {
+          resetAdminPageState(false);
+          switchAdminSubTab('roster');
+        }
+      }
 
       document.body.classList.toggle('theme-cosmic', isHome);
       document.body.classList.toggle('theme-workspace', !isHome);
@@ -2759,16 +2902,17 @@
           : 'bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500';
       }
 
-      ['home', 'lookup', 'selfcheckin', 'admin'].forEach(t => {
+      ['home', 'lookup', 'selfcheckin', 'manual', 'admin'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         const panel = document.getElementById(`panel-${t}`);
+        const adminColClass = t === 'admin' ? ' col-span-2 sm:col-span-1' : '';
         if (btn) {
           if (t === tabName) {
-            btn.className = 'tab-active px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2';
+            btn.className = `tab-active${adminColClass} px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2`;
           } else {
             btn.className = isHome
-              ? 'tab-inactive-cosmic px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2'
-              : 'tab-inactive px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2';
+              ? `tab-inactive-cosmic${adminColClass} px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2`
+              : `tab-inactive${adminColClass} px-4 py-3 rounded-2xl font-semibold text-sm transition flex items-center justify-center gap-2`;
           }
         }
         if (panel) panel.classList.toggle('hidden', t !== tabName);
@@ -2838,7 +2982,11 @@
       if (uploadInput) uploadInput.value = '';
     }
 
-    function switchLookupMode(mode) {
+    function switchLookupMode(mode, clearInputs = true) {
+      if (clearInputs) {
+        resetStudentLookup();
+        resetSchoolLookup();
+      }
       appState.lookupMode = mode;
       const btnStudent = document.getElementById('btn-mode-student');
       const btnSchool = document.getElementById('btn-mode-school');
@@ -3175,11 +3323,27 @@
     }
 
     function resetStudentLookup() {
-      document.getElementById('student-lookup-form').reset();
+      const form = document.getElementById('student-lookup-form');
+      if (form) form.reset();
       const res = document.getElementById('student-lookup-result');
-      res.classList.add('hidden');
-      res.innerHTML = '';
+      if (res) {
+        res.classList.add('hidden');
+        res.innerHTML = '';
+      }
       appState.lastQueriedStudentId = null;
+    }
+
+    function resetSchoolLookup() {
+      const form = document.getElementById('school-lookup-form');
+      if (form) form.reset();
+      const input = document.getElementById('school-code-input');
+      if (input) input.value = '';
+      const res = document.getElementById('school-lookup-result');
+      if (res) {
+        res.classList.add('hidden');
+        res.innerHTML = '';
+      }
+      appState.lastQueriedSchoolCode = null;
     }
 
     function handleSchoolLookup(e) {
@@ -4304,10 +4468,13 @@
     }
 
     function resetSelfCheckinForm() {
-      document.getElementById('self-checkin-form').reset();
+      const form = document.getElementById('self-checkin-form');
+      if (form) form.reset();
       const fb = document.getElementById('ci-feedback');
-      fb.classList.add('hidden');
-      fb.innerHTML = '';
+      if (fb) {
+        fb.classList.add('hidden');
+        fb.innerHTML = '';
+      }
     }
 
     // =========================================================================
@@ -5076,7 +5243,7 @@ function doPost(e) {
 
       const params = new URLSearchParams(window.location.search);
       const initialTab = params.get('tab') || window.location.hash.replace('#', '');
-      if (['home', 'lookup', 'selfcheckin', 'admin'].includes(initialTab)) {
+      if (['home', 'lookup', 'selfcheckin', 'manual', 'admin'].includes(initialTab)) {
         switchMainTab(initialTab);
       }
 
