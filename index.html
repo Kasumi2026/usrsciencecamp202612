@@ -133,8 +133,13 @@
           iframe.src = MANUAL_NOTION_EMBED_URL;
         }
       }
-      if (tab === 'teacher' && typeof renderTeacherZone === 'function') {
-        renderTeacherZone();
+      if (tab === 'teacher') {
+        if (typeof resetTeacherPageState === 'function') {
+          resetTeacherPageState();
+        }
+        if (typeof appState !== 'undefined' && appState.teacherUnlocked && typeof renderTeacherZone === 'function') {
+          renderTeacherZone();
+        }
       }
       if (tab === 'admin' && typeof resetAdminPageState === 'function') {
         resetAdminPageState(true);
@@ -1158,99 +1163,126 @@
     </section>
 
     <!-- =====================================================================
-         分頁：帶班老師專區（選取組別與日期 → 自動顯示該組課表與學員名單、報到與領餐聯動）
+         分頁：帶班老師專區（密碼驗證防護 → 驗證成功後顯示該組課表與學員名單）
          ===================================================================== -->
     <section id="panel-teacher" class="space-y-6 hidden animate-fade-up">
-      <!-- 頂部控制列：組別與日期選擇 -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
-          <div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
-              👩‍🏫 帶班老師專用工作台
-            </div>
-            <h2 class="text-xl font-bold text-slate-900">帶班老師專區</h2>
-            <p class="text-sm text-slate-500 mt-1">請選擇負責組別與營隊日期，系統將自動載入該組別課表與學員名單，並與點名報到、領餐核銷及報名查詢專區即時同步。</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <div>
-              <label for="teacher-group-select" class="block text-xs font-semibold text-slate-700 mb-1">選擇組別</label>
-              <select id="teacher-group-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[140px]">
-                <option value="">請選擇組別...</option>
-                <option value="A">A組</option>
-                <option value="B">B組</option>
-                <option value="C">C組</option>
-                <option value="D">D組</option>
-                <option value="E">E組</option>
-                <option value="F">F組</option>
-                <option value="G">G組</option>
-                <option value="H">H組</option>
-              </select>
-            </div>
-            <div>
-              <label for="teacher-day-select" class="block text-xs font-semibold text-slate-700 mb-1">選擇日期</label>
-              <select id="teacher-day-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[180px]">
-                <option value="d1">12/25（五）第一天</option>
-                <option value="d2">12/26（六）第二天</option>
-              </select>
-            </div>
-          </div>
+      <!-- 帶班老師專區密碼鎖定畫面（不提示任何密碼） -->
+      <div id="teacher-lock-screen" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 max-w-md mx-auto text-center">
+        <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl mx-auto mb-4">
+          🔐
         </div>
-
-        <!-- 未選擇組別時的引導提示 -->
-        <div id="teacher-empty-prompt" class="mt-6 py-12 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 px-4">
-          <div class="text-4xl mb-2">📋</div>
-          <div class="text-base font-bold text-slate-800">請先於上方選取「組別」與「日期」</div>
-          <p class="text-xs text-slate-500 mt-1">選取後將立即展開該組別之專屬營隊課表與學員名單。</p>
-        </div>
-
-        <!-- 選取組別後顯示：該組別課表 + 該組別學員名單 -->
-        <div id="teacher-workspace" class="hidden mt-6 space-y-6">
-          <!-- 區塊 1：該組別課表（連動工作人後台「課表設置專區」） -->
-          <div class="rounded-2xl border border-purple-200 bg-purple-50/40 p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-200/70">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">📅</span>
-                <h3 id="teacher-schedule-title" class="text-base font-extrabold text-slate-900">A組 專屬營隊課表</h3>
-                <span id="teacher-schedule-meta" class="text-xs text-slate-500"></span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="teacher-schedule-download" onclick="downloadCurrentTeacherSchedule()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                  📥 一鍵下載課表圖檔
-                </button>
-                <button type="button" onclick="toggleTeacherScheduleCollapse()" id="teacher-schedule-toggle-btn" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">
-                  收合／展開課表
-                </button>
-              </div>
-            </div>
-            <div id="teacher-schedule-body" class="mt-3 flex flex-col items-center justify-center rounded-xl bg-white border border-slate-200 p-3 min-h-[160px]"></div>
+        <h3 class="text-lg font-bold text-slate-900">帶班老師專區已鎖定</h3>
+        <p class="text-xs text-slate-500 mt-1">請輸入帶班老師專用驗證密碼以檢視各組課表與學員名單。</p>
+        <form onsubmit="unlockTeacherZone(event)" class="mt-5 space-y-3 text-left">
+          <div class="relative">
+            <input id="teacher-pwd-input" type="password" required placeholder="請輸入驗證密碼" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+            <button type="button" onclick="togglePasswordVisibility('teacher-pwd-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">
+              👁️
+            </button>
           </div>
+          <p id="teacher-pwd-error" class="text-xs text-rose-600 font-medium hidden">密碼錯誤，請重新輸入。</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition">
+            驗證進入帶班老師專區
+          </button>
+        </form>
+      </div>
 
-          <!-- 區塊 2：該組別學生名單（編號、學校與年級、學生姓名、電話、餐別、備註、報到狀態、領餐狀態） -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- 解鎖後帶班老師工作台 -->
+      <div id="teacher-unlocked-content" class="hidden">
+        <!-- 頂部控制列：組別與日期選擇 -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
+                👩‍🏫 帶班老師專用工作台
+              </div>
+              <h2 class="text-xl font-bold text-slate-900">帶班老師專區</h2>
+              <p class="text-sm text-slate-500 mt-1">請選擇負責組別與營隊日期，系統將自動載入該組別課表與學員名單，並與點名報到、領餐核銷及報名查詢專區即時同步。</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-3">
               <div>
-                <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 學員名單與現場點名領餐</h3>
-                <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">點擊右側按鈕可直接標記報到與領餐狀態，並即時同步至工作人後台與報名查詢專區。</p>
+                <label for="teacher-group-select" class="block text-xs font-semibold text-slate-700 mb-1">選擇組別</label>
+                <select id="teacher-group-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[140px]">
+                  <option value="">請選擇組別...</option>
+                  <option value="A">A組</option>
+                  <option value="B">B組</option>
+                  <option value="C">C組</option>
+                  <option value="D">D組</option>
+                  <option value="E">E組</option>
+                  <option value="F">F組</option>
+                  <option value="G">G組</option>
+                  <option value="H">H組</option>
+                </select>
               </div>
-              <div id="teacher-roster-stats" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
+              <div>
+                <label for="teacher-day-select" class="block text-xs font-semibold text-slate-700 mb-1">選擇日期</label>
+                <select id="teacher-day-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[180px]">
+                  <option value="d1">12/25（五）第一天</option>
+                  <option value="d2">12/26（六）第二天</option>
+                </select>
+              </div>
+              <button type="button" onclick="lockTeacherZone()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                🔒 鎖定專區
+              </button>
+            </div>
+          </div>
+
+          <!-- 未選擇組別時的引導提示 -->
+          <div id="teacher-empty-prompt" class="mt-6 py-12 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 px-4">
+            <div class="text-4xl mb-2">📋</div>
+            <div class="text-base font-bold text-slate-800">請先於上方選取「組別」與「日期」</div>
+            <p class="text-xs text-slate-500 mt-1">選取後將立即展開該組別之專屬營隊課表與學員名單。</p>
+          </div>
+
+          <!-- 選取組別後顯示：該組別課表 + 該組別學員名單 -->
+          <div id="teacher-workspace" class="hidden mt-6 space-y-6">
+            <!-- 區塊 1：該組別課表（連動工作人後台「課表設置專區」） -->
+            <div class="rounded-2xl border border-purple-200 bg-purple-50/40 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-200/70">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">📅</span>
+                  <h3 id="teacher-schedule-title" class="text-base font-extrabold text-slate-900">A組 專屬營隊課表</h3>
+                  <span id="teacher-schedule-meta" class="text-xs text-slate-500"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="teacher-schedule-download" onclick="downloadCurrentTeacherSchedule()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                    📥 一鍵下載課表圖檔
+                  </button>
+                  <button type="button" onclick="toggleTeacherScheduleCollapse()" id="teacher-schedule-toggle-btn" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">
+                    收合／展開課表
+                  </button>
+                </div>
+              </div>
+              <div id="teacher-schedule-body" class="mt-3 flex flex-col items-center justify-center rounded-xl bg-white border border-slate-200 p-3 min-h-[160px]"></div>
             </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-slate-200">
-              <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">
-                  <tr>
-                    <th class="px-3.5 py-3 text-left">編號</th>
-                    <th class="px-3.5 py-3 text-center">報到狀態</th>
-                    <th class="px-3.5 py-3 text-center">領餐狀態</th>
-                    <th class="px-3.5 py-3 text-left">學校與年級</th>
-                    <th class="px-3.5 py-3 text-left">學生姓名</th>
-                    <th class="px-3.5 py-3 text-left">電話</th>
-                    <th class="px-3.5 py-3 text-left">餐別</th>
-                    <th class="px-3.5 py-3 text-left">備註（當日請假／注意事項）</th>
-                  </tr>
-                </thead>
-                <tbody id="teacher-roster-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
-              </table>
+            <!-- 區塊 2：該組別學生名單（編號、學校與年級、學生姓名、電話、餐別、備註、報到狀態、領餐狀態） -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 學員名單與現場點名領餐</h3>
+                  <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">點擊右側按鈕可直接標記報到與領餐狀態，並即時同步至工作人後台與報名查詢專區。</p>
+                </div>
+                <div id="teacher-roster-stats" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
+              </div>
+
+              <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead class="bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">
+                    <tr>
+                      <th class="px-3.5 py-3 text-left">編號</th>
+                      <th class="px-3.5 py-3 text-center">報到狀態</th>
+                      <th class="px-3.5 py-3 text-center">領餐狀態</th>
+                      <th class="px-3.5 py-3 text-left">學校與年級</th>
+                      <th class="px-3.5 py-3 text-left">學生姓名</th>
+                      <th class="px-3.5 py-3 text-left">電話</th>
+                      <th class="px-3.5 py-3 text-left">餐別</th>
+                      <th class="px-3.5 py-3 text-left">備註（當日請假／注意事項）</th>
+                    </tr>
+                  </thead>
+                  <tbody id="teacher-roster-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -2610,6 +2642,7 @@
     const GOOGLE_SHEET_GID = '101988920';
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGO2IvZ_TTMGSBE8YIyB5SnlSATAosFIxjwQo284mE11vfyPvqgZMpcU1eXHWBGjVfxA/exec';
     const ADMIN_PASSWORD = '12251226';
+    const TEACHER_ZONE_PASSWORD = '12251226';
     const SHEET_OVERVIEW_PASSWORD = '2526';
     // 永久綁定 GitHub 課表資料夾網址
     const DEFAULT_GITHUB_SCHEDULE_FOLDER_URL = 'https://github.com/Kasumi2026/usrsciencecamp202612/tree/main/schedules';
@@ -2743,6 +2776,7 @@
       activeDay: 'd1',
       adminSubTab: 'roster',
       adminUnlocked: false,
+      teacherUnlocked: false,
       scheduleUnlocked: false,
       sheetUnlocked: false,
       openDrawerAfterUnlock: false,
@@ -3275,7 +3309,7 @@
         if (appState.scheduleUnlocked) renderScheduleSetupGrid();
         if (appState.sheetUnlocked) renderSheetTable();
       }
-      if (appState.activeTab === 'teacher' || appState.teacherGroup) {
+      if (appState.teacherUnlocked && (appState.activeTab === 'teacher' || appState.teacherGroup)) {
         renderTeacherZone();
       }
     }
@@ -3933,7 +3967,7 @@
         localStorage.setItem(GITHUB_SCHEDULE_STORAGE_KEY, JSON.stringify({ folderUrl: urlInput, pattern }));
       } catch (e) {}
       renderScheduleSetupGrid();
-      if (appState.teacherGroup) renderTeacherZone();
+      if (appState.teacherUnlocked && appState.teacherGroup) renderTeacherZone();
       refreshAllUIViews();
       showToast('✅ 已套用 GitHub 雲端課表資料夾，系統將自動抓取各組 WEBP 課表！', 'success');
     }
@@ -3950,7 +3984,7 @@
       const ghUrlInput = document.getElementById('github-schedule-folder-input');
       if (ghUrlInput) ghUrlInput.value = DEFAULT_GITHUB_SCHEDULE_FOLDER_URL;
       renderScheduleSetupGrid();
-      if (appState.teacherGroup) renderTeacherZone();
+      if (appState.teacherUnlocked && appState.teacherGroup) renderTeacherZone();
       refreshAllUIViews();
       showToast('🔄 已恢復為預設綁定之 GitHub 課表資料夾', 'info');
     }
@@ -4433,7 +4467,7 @@
         };
         persistGroupSchedules();
         renderScheduleSetupGrid();
-        if (appState.teacherGroup === code) {
+        if (appState.teacherUnlocked && appState.teacherGroup === code) {
           renderTeacherZone();
         }
         showToast(`✅ 已成功上傳並最佳化保存「${code}組」課表（${file.name}）！`, 'success');
@@ -4445,7 +4479,7 @@
       delete appState.groupSchedules[groupCode];
       persistGroupSchedules();
       renderScheduleSetupGrid();
-      if (appState.teacherGroup === groupCode) {
+      if (appState.teacherUnlocked && appState.teacherGroup === groupCode) {
         renderTeacherZone();
       }
       showToast(`🗑️ 已移除「${groupCode}組」課表檔案`, 'info');
@@ -4733,8 +4767,36 @@
     }
 
     // =========================================================================
-    // 8. 帶班老師專區（依組別與日期顯示專屬課表與學員名單、報到與領餐聯動）
+    // 8. 帶班老師專區（密碼驗證防護 + 依組別與日期顯示專屬課表與學員名單）
     // =========================================================================
+    function resetTeacherPageState() {
+      document.getElementById('teacher-lock-screen')?.classList.toggle('hidden', appState.teacherUnlocked);
+      document.getElementById('teacher-unlocked-content')?.classList.toggle('hidden', !appState.teacherUnlocked);
+    }
+
+    function unlockTeacherZone(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('teacher-pwd-input');
+      const errEl = document.getElementById('teacher-pwd-error');
+      const val = inputEl ? inputEl.value : '';
+      if (val === TEACHER_ZONE_PASSWORD) {
+        appState.teacherUnlocked = true;
+        errEl?.classList.add('hidden');
+        if (inputEl) inputEl.value = '';
+        resetTeacherPageState();
+        renderTeacherZone();
+        showToast('🔓 帶班老師專區已解鎖', 'success');
+      } else {
+        errEl?.classList.remove('hidden');
+      }
+    }
+
+    function lockTeacherZone() {
+      appState.teacherUnlocked = false;
+      resetTeacherPageState();
+      showToast('🔒 帶班老師專區已鎖定', 'info');
+    }
+
     function onTeacherSelectionChange() {
       const grp = document.getElementById('teacher-group-select')?.value || '';
       const day = document.getElementById('teacher-day-select')?.value || 'd1';
@@ -4750,6 +4812,10 @@
     }
 
     function renderTeacherZone() {
+      if (!appState.teacherUnlocked) {
+        resetTeacherPageState();
+        return;
+      }
       const grp = appState.teacherGroup;
       const day = appState.teacherDay || 'd1';
       const isD1 = day === 'd1';
