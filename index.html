@@ -281,6 +281,18 @@
     .notice-bubble:focus-visible {
       transform: scale(1.07) translateY(-6px);
     }
+    @keyframes marqueeSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .teacher-marquee-track {
+      display: inline-flex;
+      width: max-content;
+      animation: marqueeSlide 18s linear infinite;
+    }
+    .teacher-marquee-track:hover {
+      animation-play-state: paused;
+    }
     /* 浮動於顯示框底部的同步水平捲動列 */
     .sticky-h-scroll {
       position: sticky;
@@ -501,7 +513,7 @@
         <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 flex items-center gap-1.5">
           <button type="button" onclick="requestPhotoAuth('poster')" class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-cosmic-950/75 hover:bg-cosmic-950/90 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs text-slate-200 transition shadow-md">
             <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 0 002-2V6a2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <span class="hidden sm:inline">🔒 套用海報原圖預覽</span>
             <span class="sm:hidden">🔒 原圖</span>
@@ -1274,6 +1286,19 @@
 
               <!-- 功能視圖 2：該組學員名單 -->
               <div id="teacher-view-roster" class="hidden space-y-3">
+                <!-- 當日事先請假學員跑馬燈提醒框 -->
+                <div id="teacher-leave-marquee-box" class="hidden rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 px-4 py-2.5 shadow-xs overflow-hidden">
+                  <div class="flex items-center gap-3">
+                    <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-extrabold shadow-xs">
+                      <span>📣</span>
+                      <span id="teacher-leave-marquee-badge">12/25 請假提醒</span>
+                    </span>
+                    <div class="relative flex-1 overflow-hidden whitespace-nowrap">
+                      <div id="teacher-leave-marquee-track" class="teacher-marquee-track text-xs sm:text-sm font-extrabold text-amber-950"></div>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 學員名單與現場點名領餐</h3>
@@ -3329,29 +3354,25 @@
                 data-try-idx="0"
                 alt="${grp}組專屬課表"
                 onerror="handleScheduleImgFallback(this, '${grp}')"
-                class="max-w-full h-auto rounded-lg shadow-xs block mx-auto"
+                class="max-w-full max-h-[60vh] h-auto rounded-lg shadow-sm block mx-auto"
               />
             `;
           }
         }
       } else {
-        if (schMeta) schMeta.textContent = '・尚未設定 GitHub 資料夾或上傳課表';
+        if (schMeta) schMeta.textContent = '';
         if (schDl) schDl.classList.add('hidden');
         if (schBody) {
-          schBody.innerHTML = `
-            <div class="text-center py-6 px-4 text-xs text-slate-500">
-              📅 工作人員尚未於「工作人後台 → 分組設置」設定 GitHub 資料夾或上傳 <strong>${grp}組</strong> 之課表檔案。
-            </div>
-          `;
+          schBody.innerHTML = `<div class="text-center py-6 px-4 text-xs text-slate-500">目前尚未設定或上傳「<strong>${grp}組</strong>」課表，請至「工作人後台 → 分組設置」設定 GitHub 課表資料夾或上傳課表檔案。</div>`;
         }
       }
 
-      // 2. 篩選該組別錄取學員（並依學生編號排序）
+      // 2. 篩選該組別之已錄取學員（並套用分組設置匯入之學生編號與排序）
       const groupMembers = sortRecordsForRoster(
         appState.records.filter(r => {
           if (r.regStatus !== '成功') return false;
-          const rGroup = r.groupCode || normalizeGroupCode(r.groupName);
-          return rGroup === grp;
+          const gCode = r.groupCode || normalizeGroupCode(r.groupName);
+          return gCode === grp;
         })
       );
 
@@ -3369,6 +3390,39 @@
         `;
       }
 
+      // 更新「學員名單」上方的當日請假學員類跑馬燈提醒框
+      const marqueeBox = document.getElementById('teacher-leave-marquee-box');
+      const marqueeBadge = document.getElementById('teacher-leave-marquee-badge');
+      const marqueeTrack = document.getElementById('teacher-leave-marquee-track');
+      if (marqueeBox && marqueeBadge && marqueeTrack) {
+        const leaveMembers = groupMembers
+          .map((r, idx) => {
+            const reason = String(r.failReason || '');
+            const matchesSelectedDay = isD1
+              ? /(12\s*[\/月\-]\s*25|第一[天日])/.test(reason) && /請假|假/.test(reason)
+              : /(12\s*[\/月\-]\s*26|第二[天日])/.test(reason) && /請假|假/.test(reason);
+            const genericLeaveOnly = !/(12\s*[\/月\-]\s*2[56]|第[一二][天日])/.test(reason) && /請假/.test(reason);
+            if (!matchesSelectedDay && !genericLeaveOnly) return null;
+            const noText = r.customStudentNo ? String(r.customStudentNo).trim() : `${grp}-${idx + 1}`;
+            return `${noText} ${r.studentName}`;
+          })
+          .filter(Boolean);
+
+        if (leaveMembers.length > 0) {
+          marqueeBadge.textContent = isD1 ? '12/25 請假提醒' : '12/26 請假提醒';
+          const singleLine = `今日請假學員${leaveMembers.join('、')}`;
+          const escapedLine = escapeHtml(singleLine);
+          marqueeTrack.innerHTML = `
+            <span class="pr-16">${escapedLine}</span>
+            <span class="pr-16" aria-hidden="true">${escapedLine}</span>
+          `;
+          marqueeBox.classList.remove('hidden');
+        } else {
+          marqueeBox.classList.add('hidden');
+          marqueeTrack.innerHTML = '';
+        }
+      }
+
       const tbody = document.getElementById('teacher-roster-tbody');
       if (tbody) {
         if (!groupMembers.length) {
@@ -3381,7 +3435,9 @@
             const mealTime = isD1 ? r.d1MealTime : r.d2MealTime;
             const studentNoText = r.customStudentNo ? escapeHtml(r.customStudentNo) : `${grp}${String(idx + 1).padStart(2, '0')}`;
             const schoolGradeText = [r.schoolName, r.gradeLevel, r.classDisplay].filter(Boolean).join(' ・ ');
-            const isLeaveToday = (isD1 && /12\/25|第一[天日]/.test(r.failReason || '')) || (!isD1 && /12\/26|第二[天日]/.test(r.failReason || ''));
+            const isLeaveToday = isD1
+              ? (/(12\s*[\/月\-]\s*25|第一[天日])/.test(r.failReason || '') && /請假|假/.test(r.failReason || '')) || (!/(12\s*[\/月\-]\s*2[56]|第[一二][天日])/.test(r.failReason || '') && /請假/.test(r.failReason || ''))
+              : (/(12\s*[\/月\-]\s*26|第二[天日])/.test(r.failReason || '') && /請假|假/.test(r.failReason || '')) || (!/(12\s*[\/月\-]\s*2[56]|第[一二][天日])/.test(r.failReason || '') && /請假/.test(r.failReason || ''));
 
             return `
               <tr class="hover:bg-purple-50/30 ${isLeaveToday ? 'bg-amber-50/40' : ''}">
@@ -3627,17 +3683,8 @@
           const d2CiRaw = getCell(cells, idxD2Ci);
           const d2MealRaw = getCell(cells, idxD2Meal);
 
-          // 內建學員指定請假備註（若試算表尚未填寫則自動補入，並與試算表原有備註合併）
-          const BUILTIN_LEAVE_REMARKS = {
-            '郭茉玄': '12/25 第一日請假',
-            '王品云': '12/25 第一日請假',
-            '程昱惟': '12/26 第二日請假'
-          };
-          let mergedReason = getCell(cells, idxReason);
-          const presetLeave = BUILTIN_LEAVE_REMARKS[studentName];
-          if (presetLeave && !mergedReason.includes(presetLeave)) {
-            mergedReason = mergedReason ? `${mergedReason}；${presetLeave}` : presetLeave;
-          }
+          // 純粹保留 Google Sheet 表單回傳之備註／請假文字，系統不額外自動加註
+          const rawReason = getCell(cells, idxReason);
 
           records.push({
             id: `row_${rIdx + 2}`,
@@ -3663,7 +3710,7 @@
             classDisplay: parsedScs.classDisplay,
             seatDisplay: parsedScs.seatDisplay,
             meal,
-            failReason: mergedReason,
+            failReason: rawReason,
             d1CheckedIn: /已|是|true|1|報到/i.test(d1CiRaw) && !/未/.test(d1CiRaw),
             d1CheckInTime: d1CiRaw.match(/\d{1,2}:\d{2}/)?.[0] || '',
             d1MealPicked: /已|是|true|1|領/i.test(d1MealRaw) && !/未/.test(d1MealRaw),
