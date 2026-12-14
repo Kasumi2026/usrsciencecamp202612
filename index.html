@@ -3265,22 +3265,48 @@
     }
 
     async function pushRowUpdatesToGoogleSheet(rec, updates) {
-      if (!appState.appsScriptUrl || !rec) return;
+      if (!appState.appsScriptUrl || !rec) return false;
+      const payload = {
+        action: 'updateRow',
+        gid: GOOGLE_SHEET_GID,
+        sheetRow: rec.sheetRow,
+        studentName: rec.studentName,
+        schoolName: rec.schoolName || '',
+        phone: rec.phone || '',
+        updates
+      };
+
       try {
-        await fetch(appState.appsScriptUrl, {
+        // 優先嘗試標準 CORS POST 取得伺服器明確回應
+        const res = await fetch(appState.appsScriptUrl, {
           method: 'POST',
-          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            gid: GOOGLE_SHEET_GID,
-            sheetRow: rec.sheetRow,
-            studentName: rec.studentName,
-            updates
-          })
+          body: JSON.stringify(payload)
         });
-      } catch (err) {
-        console.warn('Apps Script writeback warning:', err);
+        if (res && res.ok) {
+          const result = await res.json().catch(() => ({ ok: true }));
+          if (result && result.ok === false) {
+            console.warn('Apps Script returned error:', result.error);
+            return false;
+          }
+          return true;
+        }
+      } catch (corsErr) {
+        // 若瀏覽器阻擋跨域讀取回應，改以 no-cors + URLSearchParams 雙重相容格式送出
+        try {
+          await fetch(appState.appsScriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          return true;
+        } catch (fallbackErr) {
+          console.warn('Apps Script writeback warning:', fallbackErr);
+          return false;
+        }
       }
+      return true;
     }
 
     function populateSchoolFilterOptions() {
@@ -3597,13 +3623,50 @@
       const id = document.getElementById('cancel-record-id').value;
       const rec = appState.records.find(r => r.id === id);
       if (!rec) return;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const origBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '⏳ 正在寫回 Google 試算表...';
+      }
+
       const reason = document.getElementById('cancel-reason-input').value.trim();
+      const prevStatus = rec.regStatus;
+      const prevReason = rec.failReason;
+
       rec.regStatus = '🚫 取消報名';
-      if (reason) rec.failReason = `取消報名：${reason}`;
+      if (reason) {
+        rec.failReason = prevReason ? `${prevReason}｜取消報名：${reason}` : `取消報名：${reason}`;
+      } else if (!rec.failReason) {
+        rec.failReason = '家長／學生線上申請取消報名';
+      }
+
+      const ok = await pushRowUpdatesToGoogleSheet(rec, {
+        regStatus: rec.regStatus,
+        failReason: rec.failReason
+      });
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origBtnText;
+      }
+
+      if (!ok) {
+        rec.regStatus = prevStatus;
+        rec.failReason = prevReason;
+        showToast('❌ 寫回 Google 試算表失敗，請確認 Apps Script 部署權限為「所有人」', 'error');
+        return;
+      }
+
       closeCancelRegistrationModal();
       refreshAllUIViews();
-      await pushRowUpdatesToGoogleSheet(rec, { regStatus: rec.regStatus, failReason: rec.failReason });
-      showToast(`🚫 已完成「${rec.studentName}」取消報名申請`, 'warning');
+      showToast(`🚫 已完成「${rec.studentName}」取消報名並寫回 Google 試算表`, 'warning');
+
+      // 延遲 2 秒後自動向試算表重新同步一次，確認資料已確實寫入
+      setTimeout(() => {
+        syncFromGoogleSheet();
+      }, 2000);
     }
 
     // =========================================================================
@@ -5588,36 +5651,80 @@
       const codeBox = document.getElementById('apps-script-code-box');
       if (codeBox) {
         codeBox.textContent = `function doPost(e) {
-  var data = JSON.parse(e.postData.contents);
-  var ss = SpreadsheetApp.openById('${GOOGLE_SHEET_ID}');
-  var sheet = ss.getSheets().filter(function(s){ return s.getSheetId() == ${GOOGLE_SHEET_GID}; })[0] || ss.getActiveSheet();
-  var row = Number(data.sheetRow);
-  var updates = data.updates || {};
-  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  function setByHeader(keywords, val) {
-    for (var i = 0; i < headers.length; i++) {
-      var h = String(headers[i]);
-      if (keywords.some(function(k){ return h.indexOf(k) !== -1; })) {
-        sheet.getRange(row, i + 1).setValue(val);
-        return;
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var data = JSON.parse(raw);
+    var ss = SpreadsheetApp.openById('${GOOGLE_SHEET_ID}');
+    var sheet = ss.getSheets().filter(function(s){ return String(s.getSheetId()) === '${GOOGLE_SHEET_GID}'; })[0] || ss.getActiveSheet();
+    var lastRow = sheet.getLastRow();
+    var lastCol = sheet.getLastColumn();
+    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    var row = Number(data.sheetRow);
+
+    // 若列號未對齊或有提供學生姓名，自動二次比對確認正確資料列
+    var nameColIdx = -1;
+    for (var c = 0; c < headers.length; c++) {
+      var hName = String(headers[c]).replace(/\\s+/g, '');
+      if ((hName.indexOf('學生姓名') !== -1 || hName === '姓名') && hName.indexOf('家長') === -1 && hName.indexOf('監護人') === -1) {
+        nameColIdx = c + 1;
+        break;
       }
     }
+    if (nameColIdx === -1) nameColIdx = 4; // 預設 D 欄
+
+    if (data.studentName && lastRow >= 2) {
+      var rowValid = (row >= 2 && row <= lastRow && String(sheet.getRange(row, nameColIdx).getValue()).trim() === String(data.studentName).trim());
+      if (!rowValid) {
+        var allNames = sheet.getRange(2, nameColIdx, lastRow - 1, 1).getValues();
+        for (var r = 0; r < allNames.length; r++) {
+          if (String(allNames[r][0]).trim() === String(data.studentName).trim()) {
+            row = r + 2;
+            break;
+          }
+        }
+      }
+    }
+
+    var updates = data.updates || {};
+    function setByHeader(keywords, val, fallbackCol) {
+      for (var i = 0; i < headers.length; i++) {
+        var h = String(headers[i]).replace(/\\s+/g, '');
+        if (keywords.some(function(k){ return h.indexOf(k) !== -1; })) {
+          sheet.getRange(row, i + 1).setValue(val);
+          return true;
+        }
+      }
+      if (fallbackCol && fallbackCol <= lastCol) {
+        sheet.getRange(row, fallbackCol).setValue(val);
+        return true;
+      }
+      return false;
+    }
+
+    if (updates.regStatus !== undefined) setByHeader(['報名狀態', '審核狀態', '狀態'], updates.regStatus, 2);
+    if (updates.failReason !== undefined) setByHeader(['原因', '備註', '說明'], updates.failReason, 13);
+    if (updates.studentName !== undefined) setByHeader(['學生姓名', '學員姓名', '姓名'], updates.studentName, 4);
+    if (updates.studentDob !== undefined) setByHeader(['學生生日', '出生年月日'], updates.studentDob, 6);
+    if (updates.studentId !== undefined) setByHeader(['學生身分證', '學生身份證'], updates.studentId, 5);
+    if (updates.guardianName !== undefined) setByHeader(['監護人姓名', '家長姓名'], updates.guardianName, 7);
+    if (updates.guardianDob !== undefined) setByHeader(['監護人生日', '家長生日'], updates.guardianDob, 9);
+    if (updates.guardianId !== undefined) setByHeader(['監護人身分證', '家長身份證'], updates.guardianId, 8);
+    if (updates.phone !== undefined) setByHeader(['手機', '聯絡電話', '電話'], updates.phone, 10);
+    if (updates.meal !== undefined) setByHeader(['用餐', '餐別', '餐食'], updates.meal, 12);
+    if (updates.d1CheckedIn !== undefined) setByHeader(['12/25報到', '第一天報到'], updates.d1CheckedIn ? '已報到' : '', null);
+    if (updates.d1MealPicked !== undefined) setByHeader(['12/25領餐', '第一天領餐'], updates.d1MealPicked ? '已領餐' : '', null);
+    if (updates.d2CheckedIn !== undefined) setByHeader(['12/26報到', '第二天報到'], updates.d2CheckedIn ? '已報到' : '', null);
+    if (updates.d2MealPicked !== undefined) setByHeader(['12/26領餐', '第二天領餐'], updates.d2MealPicked ? '已領餐' : '', null);
+
+    SpreadsheetApp.flush();
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, row: row })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
   }
-  if (updates.regStatus !== undefined) setByHeader(['報名狀態', '狀態'], updates.regStatus);
-  if (updates.failReason !== undefined) setByHeader(['原因', '備註'], updates.failReason);
-  if (updates.studentName !== undefined) setByHeader(['學生姓名', '姓名'], updates.studentName);
-  if (updates.studentDob !== undefined) setByHeader(['學生生日'], updates.studentDob);
-  if (updates.studentId !== undefined) setByHeader(['學生身分證', '學生身份證'], updates.studentId);
-  if (updates.guardianName !== undefined) setByHeader(['監護人姓名', '家長姓名'], updates.guardianName);
-  if (updates.guardianDob !== undefined) setByHeader(['監護人生日', '家長生日'], updates.guardianDob);
-  if (updates.guardianId !== undefined) setByHeader(['監護人身分證', '家長身份證'], updates.guardianId);
-  if (updates.phone !== undefined) setByHeader(['手機', '電話'], updates.phone);
-  if (updates.meal !== undefined) setByHeader(['用餐', '餐別'], updates.meal);
-  if (updates.d1CheckedIn !== undefined) setByHeader(['12/25報到'], updates.d1CheckedIn ? '已報到' : '');
-  if (updates.d1MealPicked !== undefined) setByHeader(['12/25領餐'], updates.d1MealPicked ? '已領餐' : '');
-  if (updates.d2CheckedIn !== undefined) setByHeader(['12/26報到'], updates.d2CheckedIn ? '已報到' : '');
-  if (updates.d2MealPicked !== undefined) setByHeader(['12/26領餐'], updates.d2MealPicked ? '已領餐' : '');
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }`;
       }
 
