@@ -1163,7 +1163,7 @@
     </section>
 
     <!-- =====================================================================
-         分頁：帶班老師專區（密碼驗證防護 → 驗證成功後顯示該組課表與學員名單）
+         分頁：帶班老師專區（各組專屬密碼驗證 → 左側側面板：課表／學員名單／上傳成果）
          ===================================================================== -->
     <section id="panel-teacher" class="space-y-6 hidden animate-fade-up">
       <!-- 帶班老師專區密碼鎖定畫面（不提示任何密碼） -->
@@ -1172,10 +1172,10 @@
           🔐
         </div>
         <h3 class="text-lg font-bold text-slate-900">帶班老師專區已鎖定</h3>
-        <p class="text-xs text-slate-500 mt-1">請輸入帶班老師專用驗證密碼以檢視各組課表與學員名單。</p>
+        <p class="text-xs text-slate-500 mt-1">請輸入各組帶班老師專用密碼，系統將自動開啟對應組別之專屬面板。</p>
         <form onsubmit="unlockTeacherZone(event)" class="mt-5 space-y-3 text-left">
           <div class="relative">
-            <input id="teacher-pwd-input" type="password" required placeholder="請輸入驗證密碼" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+            <input id="teacher-pwd-input" type="password" required placeholder="請輸入各組專用驗證密碼" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
             <button type="button" onclick="togglePasswordVisibility('teacher-pwd-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">
               👁️
             </button>
@@ -1187,35 +1187,21 @@
         </form>
       </div>
 
-      <!-- 解鎖後帶班老師工作台 -->
+      <!-- 解鎖後帶班老師工作台（左側側面板 + 右側專屬功能主畫面） -->
       <div id="teacher-unlocked-content" class="hidden">
-        <!-- 頂部控制列：組別與日期選擇 -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
+          <!-- 頂部專屬組別資訊列與日期選擇 -->
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
-                👩‍🏫 帶班老師專用工作台
+                👩‍🏫 <span id="teacher-badge-group">A組</span> 帶班老師專用工作台
               </div>
-              <h2 class="text-xl font-bold text-slate-900">帶班老師專區</h2>
-              <p class="text-sm text-slate-500 mt-1">請選擇負責組別與營隊日期，系統將自動載入該組別課表與學員名單，並與點名報到、領餐核銷及報名查詢專區即時同步。</p>
+              <h2 id="teacher-main-heading" class="text-xl font-bold text-slate-900">帶班老師專區（A組）</h2>
+              <p class="text-sm text-slate-500 mt-1">已自動載入本組專屬課表、學員名單與各時段成果上傳雲端資料夾。</p>
             </div>
             <div class="flex flex-wrap items-end gap-3">
               <div>
-                <label for="teacher-group-select" class="block text-xs font-semibold text-slate-700 mb-1">選擇組別</label>
-                <select id="teacher-group-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[140px]">
-                  <option value="">請選擇組別...</option>
-                  <option value="A">A組</option>
-                  <option value="B">B組</option>
-                  <option value="C">C組</option>
-                  <option value="D">D組</option>
-                  <option value="E">E組</option>
-                  <option value="F">F組</option>
-                  <option value="G">G組</option>
-                  <option value="H">H組</option>
-                </select>
-              </div>
-              <div>
-                <label for="teacher-day-select" class="block text-xs font-semibold text-slate-700 mb-1">選擇日期</label>
+                <label for="teacher-day-select" class="block text-xs font-semibold text-slate-700 mb-1">營隊日期切換</label>
                 <select id="teacher-day-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[180px]">
                   <option value="d1">12/25（五）第一天</option>
                   <option value="d2">12/26（六）第二天</option>
@@ -1227,61 +1213,125 @@
             </div>
           </div>
 
-          <!-- 未選擇組別時的引導提示 -->
-          <div id="teacher-empty-prompt" class="mt-6 py-12 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 px-4">
-            <div class="text-4xl mb-2">📋</div>
-            <div class="text-base font-bold text-slate-800">請先於上方選取「組別」與「日期」</div>
-            <p class="text-xs text-slate-500 mt-1">選取後將立即展開該組別之專屬營隊課表與學員名單。</p>
-          </div>
-
-          <!-- 選取組別後顯示：該組別課表 + 該組別學員名單 -->
-          <div id="teacher-workspace" class="hidden mt-6 space-y-6">
-            <!-- 區塊 1：該組別課表（連動工作人後台「課表設置專區」） -->
-            <div class="rounded-2xl border border-purple-200 bg-purple-50/40 p-4 sm:p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-200/70">
-                <div class="flex items-center gap-2">
-                  <span class="text-lg">📅</span>
-                  <h3 id="teacher-schedule-title" class="text-base font-extrabold text-slate-900">A組 專屬營隊課表</h3>
-                  <span id="teacher-schedule-meta" class="text-xs text-slate-500"></span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="teacher-schedule-download" onclick="downloadCurrentTeacherSchedule()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                    📥 一鍵下載課表圖檔
-                  </button>
-                  <button type="button" onclick="toggleTeacherScheduleCollapse()" id="teacher-schedule-toggle-btn" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">
-                    收合／展開課表
-                  </button>
-                </div>
-              </div>
-              <div id="teacher-schedule-body" class="mt-3 flex flex-col items-center justify-center rounded-xl bg-white border border-slate-200 p-3 min-h-[160px]"></div>
-            </div>
-
-            <!-- 區塊 2：該組別學生名單（編號、學校與年級、學生姓名、電話、餐別、備註、報到狀態、領餐狀態） -->
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 學員名單與現場點名領餐</h3>
-                  <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">點擊右側按鈕可直接標記報到與領餐狀態，並即時同步至工作人後台與報名查詢專區。</p>
-                </div>
-                <div id="teacher-roster-stats" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
+          <!-- 雙欄工作區：左側側面板 + 右側對應內容 -->
+          <div class="mt-6 flex flex-col lg:flex-row gap-6 items-start">
+            <!-- 左側側面板 -->
+            <aside class="w-full lg:w-60 shrink-0 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+              <div class="px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs">
+                <div class="text-[11px] font-semibold text-purple-100">目前登入班別</div>
+                <div id="teacher-sidebar-group-title" class="text-base font-black tracking-wide mt-0.5">A組 專屬面板</div>
               </div>
 
-              <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead class="bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">
-                    <tr>
-                      <th class="px-3.5 py-3 text-left">編號</th>
-                      <th class="px-3.5 py-3 text-center">報到狀態</th>
-                      <th class="px-3.5 py-3 text-center">領餐狀態</th>
-                      <th class="px-3.5 py-3 text-left">學校與年級</th>
-                      <th class="px-3.5 py-3 text-left">學生姓名</th>
-                      <th class="px-3.5 py-3 text-left">電話</th>
-                      <th class="px-3.5 py-3 text-left">餐別</th>
-                      <th class="px-3.5 py-3 text-left">備註（當日請假／注意事項）</th>
-                    </tr>
-                  </thead>
-                  <tbody id="teacher-roster-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
-                </table>
+              <nav class="grid grid-cols-3 lg:grid-cols-1 gap-2 pt-1" aria-label="帶班老師側面板選單">
+                <button
+                  id="teacher-nav-schedule"
+                  type="button"
+                  onclick="switchTeacherSideTab('schedule')"
+                  class="w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-purple-600 text-white shadow-sm"
+                >
+                  <span class="text-base">📅</span>
+                  <span>課表</span>
+                </button>
+                <button
+                  id="teacher-nav-roster"
+                  type="button"
+                  onclick="switchTeacherSideTab('roster')"
+                  class="w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200"
+                >
+                  <span class="text-base">👥</span>
+                  <span>學員名單</span>
+                </button>
+                <button
+                  id="teacher-nav-upload"
+                  type="button"
+                  onclick="switchTeacherSideTab('upload')"
+                  class="w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200"
+                >
+                  <span class="text-base">☁️</span>
+                  <span>上傳成果</span>
+                </button>
+              </nav>
+            </aside>
+
+            <!-- 右側功能主內容區 -->
+            <div class="flex-1 w-full min-w-0">
+              <!-- 功能視圖 1：該組課表 -->
+              <div id="teacher-view-schedule" class="rounded-2xl border border-purple-200 bg-purple-50/40 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-200/70">
+                  <div class="flex items-center gap-2">
+                    <span class="text-lg">📅</span>
+                    <h3 id="teacher-schedule-title" class="text-base font-extrabold text-slate-900">A組 專屬營隊課表</h3>
+                    <span id="teacher-schedule-meta" class="text-xs text-slate-500"></span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="teacher-schedule-download" onclick="downloadCurrentTeacherSchedule()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                      📥 一鍵下載課表圖檔
+                    </button>
+                  </div>
+                </div>
+                <div id="teacher-schedule-body" class="mt-3 flex flex-col items-center justify-center rounded-xl bg-white border border-slate-200 p-3 min-h-[220px]"></div>
+              </div>
+
+              <!-- 功能視圖 2：該組學員名單 -->
+              <div id="teacher-view-roster" class="hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 學員名單與現場點名領餐</h3>
+                    <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">點擊按鈕可直接標記報到與領餐狀態，並即時同步至工作人後台與報名查詢專區。</p>
+                  </div>
+                  <div id="teacher-roster-stats" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                  <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">
+                      <tr>
+                        <th class="px-3.5 py-3 text-left">編號</th>
+                        <th class="px-3.5 py-3 text-center">報到狀態</th>
+                        <th class="px-3.5 py-3 text-center">領餐狀態</th>
+                        <th class="px-3.5 py-3 text-left">學校與年級</th>
+                        <th class="px-3.5 py-3 text-left">學生姓名</th>
+                        <th class="px-3.5 py-3 text-left">電話</th>
+                        <th class="px-3.5 py-3 text-left">餐別</th>
+                        <th class="px-3.5 py-3 text-left">備註（當日請假／注意事項）</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teacher-roster-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 功能視圖 3：上傳成果（四個時段按鈕連結至對應 Google 雲端硬碟資料夾） -->
+              <div id="teacher-view-upload" class="hidden space-y-4">
+                <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-5 sm:p-6">
+                  <div class="flex items-start gap-3 pb-4 border-b border-sky-200/70">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
+                      ☁️
+                    </div>
+                    <div>
+                      <h3 id="teacher-upload-title" class="text-base sm:text-lg font-extrabold text-slate-900">A組 活動成果雲端上傳資料夾</h3>
+                      <p class="text-xs text-slate-600 mt-0.5">請點選下方對應場次時段按鍵，系統將直接開啟該時段專屬之 Google 雲端硬碟資料夾供上傳照片與成果檔案。</p>
+                    </div>
+                  </div>
+
+                  <!-- 明確提醒老師：精選照片與成果冊製作規範 -->
+                  <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 text-xs sm:text-sm text-amber-950 shadow-xs">
+                    <div class="font-extrabold text-amber-900 flex items-center gap-1.5 mb-2">
+                      <span>📌</span>
+                      <span>成果上傳與成果冊填寫重要提醒：</span>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1.5 leading-relaxed font-medium text-slate-800">
+                      <li>
+                        <strong>每個時段精選 6 張照片</strong>（需包含<span class="text-amber-900 font-bold underline decoration-amber-400 decoration-2 underline-offset-2">近景、遠景及師生互動</span>畫面）。
+                      </li>
+                      <li>
+                        <strong>並完成成果冊</strong>：資料夾內已附有成果冊檔案與格式，請老師<span class="text-amber-900 font-bold underline decoration-amber-400 decoration-2 underline-offset-2">打開檔案將精選照片一一貼上並附上說明文字</span>。
+                      </li>
+                    </ol>
+                  </div>
+
+                  <div id="teacher-upload-buttons-grid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -2642,7 +2692,66 @@
     const GOOGLE_SHEET_GID = '101988920';
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGO2IvZ_TTMGSBE8YIyB5SnlSATAosFIxjwQo284mE11vfyPvqgZMpcU1eXHWBGjVfxA/exec';
     const ADMIN_PASSWORD = '12251226';
-    const TEACHER_ZONE_PASSWORD = '12251226';
+    const TEACHER_GROUP_PASSWORDS = {
+      '2526A': 'A',
+      '2526B': 'B',
+      '2526C': 'C',
+      '2526D': 'D',
+      '2526E': 'E',
+      '2526F': 'F',
+      '2526G': 'G',
+      '2526H': 'H'
+    };
+    const TEACHER_UPLOAD_FOLDERS = {
+      A: {
+        d1_am: 'https://drive.google.com/drive/folders/17xuAz_IjK5wVFTIXnuoqGBKYEyeIxEwo?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1UdpRTOvIE6V5LwcOUSyGMKr0FXfH41dR?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1e9VvNoQ6ivVJ13cWXExuqT5v-IjqhxmU?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1mpzz2dEOV25RXM2t5ZJp4Qg164a5qthH?usp=drive_link'
+      },
+      B: {
+        d1_am: 'https://drive.google.com/drive/folders/1ZRxgrZ8hHLtqiIVKnf1erlM6RSoNdPQ6?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1zsnp3lSck_7_-7ZKwIcKu8-fAJOItoJN?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/13VE8FTiq27HBdg3Fhyhpfe1cgW4WB91I?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1muWRNfW-Q7xfCdLsSSpoWCpeLqjGbsHP?usp=drive_link'
+      },
+      C: {
+        d1_am: 'https://drive.google.com/drive/folders/1ydkdxUqx14BjAOnTZjcEQ1HlEm5z0rB7?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/14HvpbFQvig_gCmN1Y_XBfgrZpD7PISFo?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1ntCy3UeNh8rOznD0hLZqyBeEwoJzH__C?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1WaLZ9QCFvbNT8I1hO4gW_Rx1-q7eaTWM?usp=drive_link'
+      },
+      D: {
+        d1_am: 'https://drive.google.com/drive/folders/1Ky71M5wFcAI6nwMbu8reYP2Tl64W2W4J?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1RWkclbEAA0cl7BEd4hwz5K9N3IXLenID?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1Dv93eRlDYu4cvYizz6cq-vFBxvJ-YKXy?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1egb6EfVMyINdZ4IVGoHbITmTu6u2yUrE?usp=drive_link'
+      },
+      E: {
+        d1_am: 'https://drive.google.com/drive/folders/1irOsVc97oisdTdR9Lf6D7uZT51muC4xZ?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1j712xawBbxau6_NqFy8VfI-Wjr9VUkeF?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1y2a1UwBzwK2dHn2In7ZIsoqL5c2_Lgd2?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1es65p6ElXECpHcYM02UTlShOJcpHjRtK?usp=drive_link'
+      },
+      F: {
+        d1_am: 'https://drive.google.com/drive/folders/1DE0wrk0mP--kEsV_VHrgjRovxm-33BXj?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1KgfEzGHjH7f-cZ7RY9jlLAug-WkuUJqI?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1efrVSMbkgC64zlyU-qlu0VtBpFUgOG9f?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1yXxZruZlpdE2l3rY7hUGkeOMFO0lHehm?usp=drive_link'
+      },
+      G: {
+        d1_am: 'https://drive.google.com/drive/folders/139_jsK72_9qCXE4xMBf3Em85i4hgaMu4?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1clUvH2I7lUjvJ5UUcFTakLucsqtdFMQk?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1Wa3PtnzYbXY3_FZ-dP2ETf4msedM3sAO?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1qxywPScVZzBeMetFrk2mtsP5bGGmCZ-V?usp=drive_link'
+      },
+      H: {
+        d1_am: 'https://drive.google.com/drive/folders/1qGQBx0FYxocoDL6TCB7nBS8D6EpCaCMB?usp=drive_link',
+        d1_pm: 'https://drive.google.com/drive/folders/1ckMP_-sWUxlf7-EptKQIONYuj309blGX?usp=drive_link',
+        d2_am: 'https://drive.google.com/drive/folders/1UCPutAKOatZ_J-znxxf0bMmDB8X0fCui?usp=drive_link',
+        d2_pm: 'https://drive.google.com/drive/folders/1Fb9Vp2Oo-lGxOX8X0BfWgHveJCwVgLZ7?usp=drive_link'
+      }
+    };
     const SHEET_OVERVIEW_PASSWORD = '2526';
     // 永久綁定 GitHub 課表資料夾網址
     const DEFAULT_GITHUB_SCHEDULE_FOLDER_URL = 'https://github.com/Kasumi2026/usrsciencecamp202612/tree/main/schedules';
@@ -2800,7 +2909,7 @@
       lastQueriedSchoolCode: '',
       teacherGroup: '',
       teacherDay: 'd1',
-      teacherScheduleCollapsed: false,
+      teacherSideTab: 'schedule',
       unpickedModalMealType: '葷',
       adminDownloadConfig: {
         mode: 'one_click',
@@ -2814,7 +2923,7 @@
     };
 
     // =========================================================================
-    // 2. 通用工具函式（跳脫、時間、年級班級解析、組別正規化、個資遮罩與 Toast 通知）
+    // 2. 全域共用工具函式（HTML 跳脫、時間、Toast 提示、遮罩、解析與排序）
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -2826,35 +2935,29 @@
     }
 
     function getCurrentTimeHHMM() {
-      const d = new Date();
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    }
-
-    function normalizeGroupCode(raw) {
-      const s = String(raw ?? '').trim().replace(/[Ａ-Ｈ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).toUpperCase();
-      // 優先匹配「A組」、「分組A」、「A01」或獨立的 A~H 字母，避免誤抓學校或姓名中的英文字母
-      const explicitMatch = s.match(/(?:^|[\s\-_:(（【])([A-H])(?:\s*組|\d+|[\s\-_:)）】]|$)/);
-      if (explicitMatch) return explicitMatch[1];
-      const fallbackMatch = s.match(/[A-H]/);
-      return fallbackMatch ? fallbackMatch[0] : '';
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
     }
 
     function togglePasswordVisibility(inputId) {
       const el = document.getElementById(inputId);
-      if (el) el.type = el.type === 'password' ? 'text' : 'password';
+      if (!el) return;
+      el.type = el.type === 'password' ? 'text' : 'password';
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const colorMap = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        warning: 'bg-amber-600 text-white border-amber-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-slate-900 text-white border-slate-700'
+      const styles = {
+        success: 'bg-emerald-900/95 text-emerald-50 border-emerald-500/40',
+        warning: 'bg-amber-900/95 text-amber-50 border-amber-500/40',
+        error: 'bg-rose-900/95 text-rose-50 border-rose-500/40',
+        info: 'bg-slate-900/95 text-slate-50 border-white/20'
       };
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold animate-fade-up ${colorMap[type] || colorMap.info}`;
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs font-bold leading-relaxed animate-fade-up ${styles[type] || styles.info}`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -2864,169 +2967,492 @@
       }, 3200);
     }
 
+    function normalizeGroupCode(raw) {
+      const str = String(raw ?? '').trim().toUpperCase();
+      if (!str) return '';
+      const m = str.match(/^([A-H])(?:組|小隊|\-|\s|_|\d|$)/);
+      if (m) return m[1];
+      const m2 = str.match(/([A-H])組/);
+      return m2 ? m2[1] : '';
+    }
+
     function maskName(name) {
       const s = String(name ?? '').trim();
       if (!s) return '';
-      if (s.length <= 1) return s;
+      if (s.length === 1) return s;
       if (s.length === 2) return s[0] + 'o';
       return s[0] + 'o'.repeat(s.length - 2) + s[s.length - 1];
     }
 
     function maskPhone(phone) {
-      const s = String(phone ?? '').trim();
-      if (!s) return '';
-      const digits = s.replace(/\D/g, '');
+      const digits = String(phone ?? '').replace(/\D/g, '');
       if (digits.length >= 10) {
         return `${digits.slice(0, 4)}***${digits.slice(-3)}`;
       }
-      return s.length > 4 ? `${s.slice(0, 2)}***${s.slice(-2)}` : s;
+      if (digits.length >= 7) {
+        return `${digits.slice(0, 3)}***${digits.slice(-2)}`;
+      }
+      return String(phone ?? '');
     }
 
     function maskIdNumber(idStr) {
-      const s = String(idStr ?? '').trim();
-      if (s.length < 6) return s;
-      return `${s.slice(0, 3)}****${s.slice(-3)}`;
+      const s = String(idStr ?? '').trim().toUpperCase();
+      if (s.length >= 6) {
+        return `${s.slice(0, 3)}****${s.slice(-3)}`;
+      }
+      return s;
     }
 
-    function maskDob(dob) {
-      const s = String(dob ?? '').trim();
+    function maskDob(dobStr) {
+      const s = String(dobStr ?? '').trim();
       if (!s) return '';
       return s.replace(/(\d{1,2})[\/\-](\d{1,2})$/, '**/**');
     }
 
-    function mapGradeTokenToLabel(token) {
-      const t = String(token ?? '').trim();
-      if (!t) return '';
-      if (/國小[一二三四五六1-6]年級/.test(t) || /國中[一二三1-3]年級/.test(t)) return t;
-      const cnMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
-      const m = t.match(/([一二三四五六七八九1-9])年/);
-      if (m) {
-        const num = cnMap[m[1]] || parseInt(m[1], 10);
-        if (num >= 1 && num <= 6) {
-          const labels = ['', '國小一年級', '國小二年級', '國小三年級', '國小四年級', '國小五年級', '國小六年級'];
-          return labels[num];
-        }
-        if (num >= 7 && num <= 9) {
-          const labels = { 7: '國中一年級', 8: '國中二年級', 9: '國中三年級' };
-          return labels[num];
-        }
+    function getStatusBadgeHtml(status) {
+      if (status === '成功') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✅ 報名成功</span>';
       }
-      return '';
+      if (status === '失敗') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">❌ 報名失敗</span>';
+      }
+      if (status === '🚫 取消報名') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">🚫 取消報名</span>';
+      }
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">⚠️ 審核中</span>';
+    }
+
+    function openFailReasonDetailModal(encodedReason, encodedStudentName) {
+      const reason = decodeURIComponent(encodedReason || '');
+      const student = decodeURIComponent(encodedStudentName || '');
+      const stEl = document.getElementById('fail-reason-detail-student');
+      const ctEl = document.getElementById('fail-reason-detail-content');
+      if (stEl) stEl.textContent = student ? `學員：${student}` : '';
+      if (ctEl) ctEl.textContent = reason || '無備註說明';
+      const modal = document.getElementById('fail-reason-detail-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function renderTruncatedReasonHtml(reason, studentName) {
+      const text = String(reason ?? '').trim();
+      if (!text) return '<span class="text-slate-400 text-xs">—</span>';
+      if (text.length <= 14) {
+        return `<span class="text-xs text-slate-700 font-medium">${escapeHtml(text)}</span>`;
+      }
+      const shortText = escapeHtml(text.slice(0, 14)) + '…';
+      return `<button type="button" onclick="openFailReasonDetailModal('${encodeURIComponent(text)}', '${encodeURIComponent(studentName || '')}')" class="text-xs text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-lg font-medium transition cursor-pointer" title="點擊檢視完整內容">${shortText}</button>`;
     }
 
     function parseSchoolClassSeat(rawSchoolField, fallbackCode = '', explicitGrade = '', explicitClass = '', explicitSeat = '') {
-      const combined = [rawSchoolField, explicitGrade, explicitClass, explicitSeat].filter(Boolean).join(' ');
-      const codeMatch = combined.match(/\b(\d{6})\b/);
+      const raw = String(rawSchoolField ?? '').trim();
+      let schoolCode = String(fallbackCode ?? '').trim();
+      const codeMatch = raw.match(/\b(\d{6})\b/);
+      if (codeMatch) schoolCode = codeMatch[1];
 
-      let schoolName = String(rawSchoolField ?? '').trim();
-      schoolName = schoolName.replace(/\b\d{6}\b/g, '').trim();
-      const splitSchool = schoolName.split(/[\/\s,，]+/);
-      if (splitSchool[0] && /(國小|國中|中學|實驗|附小|附中)/.test(splitSchool[0])) {
-        schoolName = splitSchool[0].replace(/([一二三四五六七八九1-9]年.*|國[小中][一二三四五六1-6]年級.*)$/, '').trim();
+      let schoolName = '';
+      const schoolMatch = raw.match(/([^\s\/／,，()（）]+?(?:國民小學|國民中學|中小學國中部|附屬國中部|高中國中部|國小|國中|中小學))/);
+      if (schoolMatch) {
+        schoolName = schoolMatch[1];
+      } else if (raw) {
+        schoolName = raw.split(/[\/／,，\s]/)[0].replace(/\d{6}/g, '').trim();
+      }
+      if (!schoolCode && schoolName) {
+        schoolCode = lookupSchoolCodeByName(schoolName);
       }
 
-      const schoolCode = codeMatch ? codeMatch[1] : (lookupSchoolCodeByName(schoolName) || lookupSchoolCodeByName(rawSchoolField) || fallbackCode);
-
-      let gradeLevel = mapGradeTokenToLabel(explicitGrade) || mapGradeTokenToLabel(combined);
+      let gradeLevel = String(explicitGrade ?? '').trim();
       if (!gradeLevel) {
-        const code3 = combined.match(/\b([1-9])\d{2}\b/);
-        if (code3) {
-          gradeLevel = mapGradeTokenToLabel(`${code3[1]}年`);
+        const gMap = {
+          '小一': '國小一年級', '一年級': '國小一年級', '1年級': '國小一年級',
+          '小二': '國小二年級', '二年級': '國小二年級', '2年級': '國小二年級',
+          '小三': '國小三年級', '三年級': '國小三年級', '3年級': '國小三年級',
+          '小四': '國小四年級', '四年級': '國小四年級', '4年級': '國小四年級',
+          '小五': '國小五年級', '五年級': '國小五年級', '5年級': '國小五年級',
+          '小六': '國小六年級', '六年級': '國小六年級', '6年級': '國小六年級',
+          '國一': '國中一年級', '七年級': '國中一年級', '7年級': '國中一年級',
+          '國二': '國中二年級', '八年級': '國中二年級', '8年級': '國中二年級',
+          '國三': '國中三年級', '九年級': '國中三年級', '9年級': '國中三年級'
+        };
+        for (const [k, v] of Object.entries(gMap)) {
+          if (raw.includes(k)) {
+            gradeLevel = v;
+            break;
+          }
+        }
+        if (!gradeLevel) {
+          const threeDigit = raw.match(/\b([1-9])\d{2}\b/);
+          if (threeDigit) {
+            const d = threeDigit[1];
+            const isJrHigh = /國中/.test(schoolName);
+            if (d === '7') gradeLevel = '國中一年級';
+            else if (d === '8') gradeLevel = '國中二年級';
+            else if (d === '9') gradeLevel = '國中三年級';
+            else if (d === '1') gradeLevel = isJrHigh ? '國中一年級' : '國小一年級';
+            else if (d === '2') gradeLevel = isJrHigh ? '國中二年級' : '國小二年級';
+            else if (d === '3') gradeLevel = isJrHigh ? '國中三年級' : '國小三年級';
+            else if (d === '4') gradeLevel = '國小四年級';
+            else if (d === '5') gradeLevel = '國小五年級';
+            else if (d === '6') gradeLevel = '國小六年級';
+          }
         }
       }
 
       let classDisplay = String(explicitClass ?? '').trim();
       if (!classDisplay) {
-        const clsMatch = combined.match(/([一二三四五六七八九1-9]年[一二三四五六七八九十甲乙丙丁戊忠孝仁愛信義和平\d]+班|\b\d{3}\b)/);
+        const clsMatch = raw.match(/([一二三四五六七八九十\dA-Za-z甲乙丙丁戊己庚辛壬癸忠孝仁愛信義和平]+班)/) ||
+          raw.match(/[\/／]\s*([A-Za-z0-9甲乙丙丁戊忠孝仁愛信義和平]+)\s*(?:[\/／]|$)/);
         if (clsMatch) classDisplay = clsMatch[1];
       }
 
-      let seatDisplay = String(explicitSeat ?? '').replace(/[^\d]/g, '');
+      let seatDisplay = String(explicitSeat ?? '').trim().replace(/號$/, '');
       if (!seatDisplay) {
-        const seatMatch = combined.match(/(\d{1,2})\s*號/);
+        const seatMatch = raw.match(/(\d{1,2})\s*號/) || raw.match(/[\/／]\s*(\d{1,2})\s*$/);
         if (seatMatch) seatDisplay = seatMatch[1];
       }
 
       return { schoolCode, schoolName, gradeLevel, classDisplay, seatDisplay };
     }
 
-    function sortRecordsForRoster(list) {
-      const gradeOrder = {
-        '國小一年級': 1, '國小二年級': 2, '國小三年級': 3, '國小四年級': 4, '國小五年級': 5, '國小六年級': 6,
+    function getGradeSortOrder(gradeStr) {
+      const order = {
+        '國小一年級': 1, '國小二年級': 2, '國小三年級': 3,
+        '國小四年級': 4, '國小五年級': 5, '國小六年級': 6,
         '國中一年級': 7, '國中二年級': 8, '國中三年級': 9
       };
+      return order[String(gradeStr ?? '').trim()] || 99;
+    }
+
+    function getClassSortOrder(clsStr) {
+      const s = String(clsStr ?? '').trim().replace(/班$/, '');
+      if (!s) return 9999;
+      const num = parseInt(s, 10);
+      if (!Number.isNaN(num)) return num;
+      const upper = s.toUpperCase();
+      if (/^[A-Z]$/.test(upper)) return 100 + upper.charCodeAt(0);
+      const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+      const tgIdx = tianGan.indexOf(s);
+      if (tgIdx >= 0) return 200 + tgIdx;
+      const virtues = ['忠', '孝', '仁', '愛', '信', '義', '和', '平'];
+      const vIdx = virtues.indexOf(s);
+      if (vIdx >= 0) return 300 + vIdx;
+      return 500;
+    }
+
+    function sortRecordsForRoster(list) {
       const schoolCounts = {};
       list.forEach(r => {
-        const s = r.schoolName || '';
-        schoolCounts[s] = (schoolCounts[s] || 0) + 1;
+        const sc = r.schoolName || '未填學校';
+        schoolCounts[sc] = (schoolCounts[sc] || 0) + 1;
       });
+
       return [...list].sort((a, b) => {
-        const hasNumA = Boolean(a.customStudentNo);
-        const hasNumB = Boolean(b.customStudentNo);
-        if (hasNumA && hasNumB) {
-          const cmp = String(a.customStudentNo).localeCompare(String(b.customStudentNo), 'zh-Hant', { numeric: true });
-          if (cmp !== 0) return cmp;
-        } else if (hasNumA !== hasNumB) {
-          return hasNumA ? -1 : 1;
+        // 1. 若有匯入之學生編號（例如 A01、B02），優先依學生編號自然排序
+        const noA = String(a.customStudentNo || '').trim();
+        const noB = String(b.customStudentNo || '').trim();
+        if (noA && noB) {
+          const cmpNo = noA.localeCompare(noB, 'zh-Hant', { numeric: true });
+          if (cmpNo !== 0) return cmpNo;
+        } else if (noA) {
+          return -1;
+        } else if (noB) {
+          return 1;
         }
 
-        const cntA = schoolCounts[a.schoolName || ''] || 999;
-        const cntB = schoolCounts[b.schoolName || ''] || 999;
+        // 2. 少數學校優先
+        const cntA = schoolCounts[a.schoolName || '未填學校'] || 999;
+        const cntB = schoolCounts[b.schoolName || '未填學校'] || 999;
         if (cntA !== cntB) return cntA - cntB;
-        if ((a.schoolCode || '999999') !== (b.schoolCode || '999999')) {
-          return (a.schoolCode || '999999').localeCompare(b.schoolCode || '999999');
-        }
-        if ((a.schoolName || '') !== (b.schoolName || '')) {
-          return (a.schoolName || '').localeCompare(b.schoolName || '', 'zh-Hant');
-        }
-        const gA = gradeOrder[a.gradeLevel] || 99;
-        const gB = gradeOrder[b.gradeLevel] || 99;
+
+        // 3. 學校代碼順序
+        const codeA = a.schoolCode || '999999';
+        const codeB = b.schoolCode || '999999';
+        if (codeA !== codeB) return codeA.localeCompare(codeB);
+
+        // 4. 年級（低→高）
+        const gA = getGradeSortOrder(a.gradeLevel);
+        const gB = getGradeSortOrder(b.gradeLevel);
         if (gA !== gB) return gA - gB;
-        if ((a.classDisplay || '') !== (b.classDisplay || '')) {
-          return (a.classDisplay || '').localeCompare(b.classDisplay || '', 'zh-Hant', { numeric: true });
-        }
-        const sA = a.seatDisplay ? parseInt(a.seatDisplay, 10) : 9999;
-        const sB = b.seatDisplay ? parseInt(b.seatDisplay, 10) : 9999;
-        return sA - sB;
+
+        // 5. 班級與座號
+        const cA = getClassSortOrder(a.classDisplay);
+        const cB = getClassSortOrder(b.classDisplay);
+        if (cA !== cB) return cA - cB;
+
+        const sA = parseInt(a.seatDisplay, 10) || 999;
+        const sB = parseInt(b.seatDisplay, 10) || 999;
+        if (sA !== sB) return sA - sB;
+
+        return String(a.studentName || '').localeCompare(String(b.studentName || ''), 'zh-Hant');
       });
     }
 
-    function getStatusBadgeHtml(status) {
-      if (status === '成功') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✅ 報名成功</span>';
-      }
-      if (status === '審核中') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">⚠️ 審核中</span>';
-      }
-      if (status === '🚫 取消報名') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">🚫 取消報名</span>';
-      }
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">❌ 報名失敗</span>';
+    // =========================================================================
+    // 8. 帶班老師專區（各組專屬密碼驗證 + 左側側面板：課表／學員名單／上傳成果）
+    // =========================================================================
+    function resetTeacherPageState() {
+      document.getElementById('teacher-lock-screen')?.classList.toggle('hidden', appState.teacherUnlocked);
+      document.getElementById('teacher-unlocked-content')?.classList.toggle('hidden', !appState.teacherUnlocked);
     }
 
-    function renderTruncatedReasonHtml(reasonText, studentName) {
-      const txt = String(reasonText ?? '').trim();
-      if (!txt) return '<span class="text-slate-400">—</span>';
-      if (txt.length <= 10) return `<span class="text-slate-700">${escapeHtml(txt)}</span>`;
-      const line1 = escapeHtml(txt.slice(0, 5));
-      const line2 = escapeHtml(txt.slice(5, 10));
-      return `
-        <div class="inline-flex flex-col items-start text-xs leading-tight">
-          <span>${line1}</span>
-          <span>${line2}… <button type="button" onclick="openFailReasonDetailModal(${JSON.stringify(txt)}, ${JSON.stringify(studentName || '')})" class="text-blue-600 hover:underline font-semibold">更多...</button></span>
-        </div>
-      `;
+    function unlockTeacherZone(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('teacher-pwd-input');
+      const errEl = document.getElementById('teacher-pwd-error');
+      const rawVal = inputEl ? inputEl.value.trim() : '';
+      const normalizedVal = rawVal.toUpperCase();
+      const matchedGroup = TEACHER_GROUP_PASSWORDS[normalizedVal];
+
+      if (matchedGroup) {
+        appState.teacherUnlocked = true;
+        appState.teacherGroup = matchedGroup;
+        appState.teacherSideTab = 'schedule';
+        errEl?.classList.add('hidden');
+        if (inputEl) inputEl.value = '';
+        resetTeacherPageState();
+        switchTeacherSideTab('schedule');
+        renderTeacherZone();
+        showToast(`🔓 已解鎖「${matchedGroup}組」帶班老師專區`, 'success');
+      } else {
+        errEl?.classList.remove('hidden');
+      }
     }
 
-    function openFailReasonDetailModal(text, studentName) {
-      const modal = document.getElementById('fail-reason-detail-modal');
-      const stEl = document.getElementById('fail-reason-detail-student');
-      const contentEl = document.getElementById('fail-reason-detail-content');
-      if (stEl) stEl.textContent = studentName ? `學員：${studentName}` : '';
-      if (contentEl) contentEl.textContent = text || '';
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+    function lockTeacherZone() {
+      appState.teacherUnlocked = false;
+      appState.teacherGroup = '';
+      appState.teacherSideTab = 'schedule';
+      resetTeacherPageState();
+      showToast('🔒 帶班老師專區已鎖定', 'info');
+    }
+
+    function onTeacherSelectionChange() {
+      const day = document.getElementById('teacher-day-select')?.value || 'd1';
+      appState.teacherDay = day;
+      renderTeacherZone();
+    }
+
+    function switchTeacherSideTab(sideTab) {
+      appState.teacherSideTab = sideTab;
+      const tabs = ['schedule', 'roster', 'upload'];
+      tabs.forEach(t => {
+        const isActive = t === sideTab;
+        document.getElementById(`teacher-view-${t}`)?.classList.toggle('hidden', !isActive);
+        const navBtn = document.getElementById(`teacher-nav-${t}`);
+        if (navBtn) {
+          navBtn.className = isActive
+            ? 'w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-purple-600 text-white shadow-sm'
+            : 'w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200';
+        }
+      });
+    }
+
+    async function toggleTeacherStudentCheckIn(recordId) {
+      const rec = appState.records.find(r => r.id === recordId);
+      if (!rec) return;
+      const isD1 = (appState.teacherDay || 'd1') === 'd1';
+      const nowStr = getCurrentTimeHHMM();
+      if (isD1) {
+        rec.d1CheckedIn = !rec.d1CheckedIn;
+        rec.d1CheckInTime = rec.d1CheckedIn ? nowStr : '';
+        await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: rec.d1CheckedIn });
+      } else {
+        rec.d2CheckedIn = !rec.d2CheckedIn;
+        rec.d2CheckInTime = rec.d2CheckedIn ? nowStr : '';
+        await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: rec.d2CheckedIn });
+      }
+      refreshAllUIViews();
+      showToast(`${(isD1 ? rec.d1CheckedIn : rec.d2CheckedIn) ? '✅ 已完成報到' : '↩️ 已取消報到'}：${rec.studentName}`, 'success');
+    }
+
+    async function toggleTeacherStudentMeal(recordId) {
+      const rec = appState.records.find(r => r.id === recordId);
+      if (!rec) return;
+      const isD1 = (appState.teacherDay || 'd1') === 'd1';
+      const nowStr = getCurrentTimeHHMM();
+      if (isD1) {
+        rec.d1MealPicked = !rec.d1MealPicked;
+        rec.d1MealTime = rec.d1MealPicked ? nowStr : '';
+        await pushRowUpdatesToGoogleSheet(rec, { d1MealPicked: rec.d1MealPicked });
+      } else {
+        rec.d2MealPicked = !rec.d2MealPicked;
+        rec.d2MealTime = rec.d2MealPicked ? nowStr : '';
+        await pushRowUpdatesToGoogleSheet(rec, { d2MealPicked: rec.d2MealPicked });
+      }
+      refreshAllUIViews();
+      showToast(`${(isD1 ? rec.d1MealPicked : rec.d2MealPicked) ? '🍱 已完成領餐核銷' : '↩️ 已取消領餐'}：${rec.studentName}`, 'success');
+    }
+
+    function renderTeacherZone() {
+      if (!appState.teacherUnlocked || !appState.teacherGroup) {
+        resetTeacherPageState();
+        return;
+      }
+      const grp = appState.teacherGroup;
+      const day = appState.teacherDay || 'd1';
+      const isD1 = day === 'd1';
+      const dayLabel = isD1 ? '12/25（五）第一天' : '12/26（六）第二天';
+
+      const badgeGrpEl = document.getElementById('teacher-badge-group');
+      const mainHeadingEl = document.getElementById('teacher-main-heading');
+      const sidebarTitleEl = document.getElementById('teacher-sidebar-group-title');
+      if (badgeGrpEl) badgeGrpEl.textContent = `${grp}組`;
+      if (mainHeadingEl) mainHeadingEl.textContent = `帶班老師專區（${grp}組）`;
+      if (sidebarTitleEl) sidebarTitleEl.textContent = `${grp}組 專屬面板`;
+
+      // 1. 渲染該組別課表（連動工作人後台「分組設置專區」與 GitHub 資料夾）
+      const schTitle = document.getElementById('teacher-schedule-title');
+      const schMeta = document.getElementById('teacher-schedule-meta');
+      const schBody = document.getElementById('teacher-schedule-body');
+      const schDl = document.getElementById('teacher-schedule-download');
+      const item = getResolvedGroupSchedule(grp);
+
+      if (schTitle) schTitle.textContent = `${grp}組 專屬營隊課表（${dayLabel}）`;
+      if (item && item.dataUrl) {
+        if (schMeta) {
+          schMeta.textContent = item.source === 'github'
+            ? `・來源：GitHub 自動同步（${item.fileName}）`
+            : `・檔案：${item.fileName}（更新於 ${item.uploadedAt || '已匯入'}）`;
+        }
+        if (schDl) {
+          schDl.classList.remove('hidden');
+        }
+        if (schBody) {
+          if (item.fileType === 'pdf') {
+            schBody.innerHTML = `<iframe src="${item.dataUrl}" title="${grp}組專屬課表" class="w-full h-[56vh] rounded-lg border border-slate-200 bg-white"></iframe>`;
+          } else {
+            schBody.innerHTML = `
+              <img
+                src="${item.dataUrl}"
+                data-try-idx="0"
+                alt="${grp}組專屬課表"
+                onerror="handleScheduleImgFallback(this, '${grp}')"
+                class="max-w-full h-auto rounded-lg shadow-xs block mx-auto"
+              />
+            `;
+          }
+        }
+      } else {
+        if (schMeta) schMeta.textContent = '・尚未設定 GitHub 資料夾或上傳課表';
+        if (schDl) schDl.classList.add('hidden');
+        if (schBody) {
+          schBody.innerHTML = `
+            <div class="text-center py-6 px-4 text-xs text-slate-500">
+              📅 工作人員尚未於「工作人後台 → 分組設置」設定 GitHub 資料夾或上傳 <strong>${grp}組</strong> 之課表檔案。
+            </div>
+          `;
+        }
+      }
+
+      // 2. 篩選該組別錄取學員（並依學生編號排序）
+      const groupMembers = sortRecordsForRoster(
+        appState.records.filter(r => {
+          if (r.regStatus !== '成功') return false;
+          const rGroup = r.groupCode || normalizeGroupCode(r.groupName);
+          return rGroup === grp;
+        })
+      );
+
+      const arrivedCount = groupMembers.filter(r => isD1 ? r.d1CheckedIn : r.d2CheckedIn).length;
+      const mealPickedCount = groupMembers.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked).length;
+
+      const rosterTitle = document.getElementById('teacher-roster-title');
+      const rosterStats = document.getElementById('teacher-roster-stats');
+      if (rosterTitle) rosterTitle.textContent = `${grp}組 學員名單與現場點名領餐（${dayLabel}）`;
+      if (rosterStats) {
+        rosterStats.innerHTML = `
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">應到：${groupMembers.length} 人</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已報到：${arrivedCount} / ${groupMembers.length}</span>
+          <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800">已領餐：${mealPickedCount} / ${groupMembers.length}</span>
+        `;
+      }
+
+      const tbody = document.getElementById('teacher-roster-tbody');
+      if (tbody) {
+        if (!groupMembers.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">目前「${grp}組」尚無已錄取學員資料（請確認工作人後台分組設置或試算表分組欄）。</td></tr>`;
+        } else {
+          tbody.innerHTML = groupMembers.map((r, idx) => {
+            const ci = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
+            const ciTime = isD1 ? r.d1CheckInTime : r.d2CheckInTime;
+            const mealPicked = isD1 ? r.d1MealPicked : r.d2MealPicked;
+            const mealTime = isD1 ? r.d1MealTime : r.d2MealTime;
+            const studentNoText = r.customStudentNo ? escapeHtml(r.customStudentNo) : `${grp}${String(idx + 1).padStart(2, '0')}`;
+            const schoolGradeText = [r.schoolName, r.gradeLevel, r.classDisplay].filter(Boolean).join(' ・ ');
+            const isLeaveToday = (isD1 && /12\/25|第一[天日]/.test(r.failReason || '')) || (!isD1 && /12\/26|第二[天日]/.test(r.failReason || ''));
+
+            return `
+              <tr class="hover:bg-purple-50/30 ${isLeaveToday ? 'bg-amber-50/40' : ''}">
+                <td class="px-3.5 py-3 font-mono font-extrabold text-xs text-purple-700 whitespace-nowrap">${studentNoText}</td>
+                <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                  <button type="button" onclick="toggleTeacherStudentCheckIn('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${ci ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700'}">
+                    ${ci ? `✅ 已報到 ${ciTime}` : '⏳ 未報到（點擊簽到）'}
+                  </button>
+                </td>
+                <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                  <button type="button" onclick="toggleTeacherStudentMeal('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mealPicked ? 'bg-orange-100 hover:bg-orange-200 text-orange-800' : 'bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700'}">
+                    ${mealPicked ? `🍱 已領餐 ${mealTime}` : '⬜ 未領餐（點擊核銷）'}
+                  </button>
+                </td>
+                <td class="px-3.5 py-3 text-slate-700 text-xs">${escapeHtml(schoolGradeText)}</td>
+                <td class="px-3.5 py-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(r.studentName)}</td>
+                <td class="px-3.5 py-3 font-mono text-xs whitespace-nowrap">
+                  ${r.phone ? `<a href="tel:${escapeHtml(r.phone)}" class="text-blue-600 hover:underline font-bold">${escapeHtml(r.phone)}</a>` : '<span class="text-slate-400">—</span>'}
+                </td>
+                <td class="px-3.5 py-3 whitespace-nowrap">
+                  ${r.meal === '素'
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🥬 素食</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold">🍗 葷食</span>'}
+                </td>
+                <td class="px-3.5 py-3 text-xs">
+                  ${r.failReason
+                    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg ${isLeaveToday ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300' : 'bg-slate-100 text-slate-700'}">${escapeHtml(r.failReason)}</span>`
+                    : '<span class="text-slate-400">—</span>'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // 3. 渲染「上傳成果」四個時段按鈕（連結至該組專屬 Google 雲端硬碟資料夾）
+      const uploadTitle = document.getElementById('teacher-upload-title');
+      const uploadGrid = document.getElementById('teacher-upload-buttons-grid');
+      if (uploadTitle) uploadTitle.textContent = `${grp}組 活動成果雲端上傳資料夾`;
+      if (uploadGrid) {
+        const folders = TEACHER_UPLOAD_FOLDERS[grp] || {};
+        const slots = [
+          { key: 'd1_am', label: '12/25上午', sub: '第一天（週五）上午場次成果', icon: '🌅', colorClass: 'border-amber-200 hover:border-amber-400 bg-white hover:bg-amber-50/60', badgeClass: 'bg-amber-100 text-amber-800' },
+          { key: 'd1_pm', label: '12/25下午', sub: '第一天（週五）下午場次成果', icon: '☀️', colorClass: 'border-orange-200 hover:border-orange-400 bg-white hover:bg-orange-50/60', badgeClass: 'bg-orange-100 text-orange-800' },
+          { key: 'd2_am', label: '12/26上午', sub: '第二天（週六）上午場次成果', icon: '🌤️', colorClass: 'border-sky-200 hover:border-sky-400 bg-white hover:bg-sky-50/60', badgeClass: 'bg-sky-100 text-sky-800' },
+          { key: 'd2_pm', label: '12/26下午', sub: '第二天（週六）下午場次成果', icon: '🌇', colorClass: 'border-indigo-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/60', badgeClass: 'bg-indigo-100 text-indigo-800' }
+        ];
+        uploadGrid.innerHTML = slots.map(slot => {
+          const url = folders[slot.key] || '#';
+          return `
+            <a
+              href="${escapeHtml(url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group rounded-2xl border-2 ${slot.colorClass} p-5 transition shadow-xs hover:shadow-md flex items-center justify-between gap-4"
+            >
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-12 h-12 rounded-2xl ${slot.badgeClass} flex items-center justify-center text-2xl shrink-0">
+                  ${slot.icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-base font-black text-slate-900 group-hover:text-sky-700 transition">${slot.label}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${grp}組・${slot.sub}</div>
+                </div>
+              </div>
+              <span class="px-3.5 py-2 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white text-xs font-extrabold shrink-0 transition">
+                開啟雲端 ↗
+              </span>
+            </a>
+          `;
+        }).join('');
       }
     }
 
@@ -3277,7 +3703,6 @@
       };
 
       try {
-        // 優先嘗試標準 CORS POST 取得伺服器明確回應
         const res = await fetch(appState.appsScriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3292,7 +3717,6 @@
           return true;
         }
       } catch (corsErr) {
-        // 若瀏覽器阻擋跨域讀取回應，改以 no-cors + URLSearchParams 雙重相容格式送出
         try {
           await fetch(appState.appsScriptUrl, {
             method: 'POST',
@@ -3663,7 +4087,6 @@
       refreshAllUIViews();
       showToast(`🚫 已完成「${rec.studentName}」取消報名並寫回 Google 試算表`, 'warning');
 
-      // 延遲 2 秒後自動向試算表重新同步一次，確認資料已確實寫入
       setTimeout(() => {
         syncFromGoogleSheet();
       }, 2000);
@@ -3969,6 +4392,160 @@
     }
 
     // -------------------------------------------------------------------------
+    // 餐飲查詢與領餐核銷模組
+    // -------------------------------------------------------------------------
+    function renderMealsPanel() {
+      const isD1 = appState.activeDay === 'd1';
+      const approved = appState.records.filter(r => r.regStatus === '成功');
+      const arrived = sortRecordsForRoster(approved.filter(r => isD1 ? r.d1CheckedIn : r.d2CheckedIn));
+
+      const meatAll = approved.filter(r => r.meal !== '素');
+      const vegAll = approved.filter(r => r.meal === '素');
+      const meatArrived = arrived.filter(r => r.meal !== '素');
+      const vegArrived = arrived.filter(r => r.meal === '素');
+      const meatPicked = meatArrived.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked);
+      const vegPicked = vegArrived.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked);
+
+      const meatUnpicked = meatArrived.length - meatPicked.length;
+      const vegUnpicked = vegArrived.length - vegPicked.length;
+      const totalPicked = meatPicked.length + vegPicked.length;
+      const pct = arrived.length ? Math.round((totalPicked / arrived.length) * 100) : 0;
+
+      document.getElementById('meal-meat-total-note').textContent = `全體錄取預訂：${meatAll.length} 份`;
+      document.getElementById('meal-meat-picked').textContent = meatPicked.length;
+      document.getElementById('meal-meat-arrived').textContent = meatArrived.length;
+      document.getElementById('meal-meat-unpicked-badge').textContent = `未領 ${meatUnpicked} 份・檢視名單 ↗`;
+
+      document.getElementById('meal-veg-total-note').textContent = `全體錄取預訂：${vegAll.length} 份`;
+      document.getElementById('meal-veg-picked').textContent = vegPicked.length;
+      document.getElementById('meal-veg-arrived').textContent = vegArrived.length;
+      document.getElementById('meal-veg-unpicked-badge').textContent = `未領 ${vegUnpicked} 份・檢視名單 ↗`;
+
+      document.getElementById('meal-overall-pct').textContent = `${pct}%`;
+      document.getElementById('meal-all-picked').textContent = totalPicked;
+      document.getElementById('meal-all-arrived').textContent = arrived.length;
+
+      const fSchool = document.getElementById('meal-filter-school')?.value || 'ALL';
+      const fType = document.getElementById('meal-filter-type')?.value || 'ALL';
+      const fStatus = document.getElementById('meal-filter-status')?.value || 'ALL';
+      const fSearch = (document.getElementById('meal-search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = arrived.filter(r => {
+        const picked = isD1 ? r.d1MealPicked : r.d2MealPicked;
+        if (fSchool !== 'ALL' && r.schoolName !== fSchool) return false;
+        if (fType !== 'ALL' && r.meal !== fType) return false;
+        if (fStatus === 'PICKED' && !picked) return false;
+        if (fStatus === 'UNPICKED' && picked) return false;
+        if (fSearch && !`${r.studentName} ${r.schoolName} ${r.gradeLevel} ${r.classDisplay}`.toLowerCase().includes(fSearch)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('meal-cards-grid');
+      if (!grid) return;
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-xs">目前篩選條件下無當日已報到之學員</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => {
+        const picked = isD1 ? r.d1MealPicked : r.d2MealPicked;
+        const pTime = isD1 ? r.d1MealTime : r.d2MealTime;
+        const gCode = r.groupCode || normalizeGroupCode(r.groupName);
+        return `
+          <div class="p-4 rounded-2xl border ${picked ? 'border-slate-200 bg-slate-50/70' : r.meal === '素' ? 'border-emerald-200 bg-emerald-50/40' : 'border-orange-200 bg-orange-50/40'} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(r.studentName)}</span>
+                ${gCode ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">${gCode}組</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(r.schoolName)} ${escapeHtml(r.gradeLevel)}</div>
+              <div class="mt-1.5">
+                ${r.meal === '素'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">🥬 素食便當</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[11px] font-bold">🍗 葷食便當</span>'}
+              </div>
+            </div>
+            <button type="button" onclick="toggleStudentMeal('${r.id}')" class="px-3.5 py-2.5 rounded-xl text-xs font-bold shrink-0 transition ${picked ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'}">
+              ${picked ? `✅ 已領 ${pTime}` : '🍱 核銷領餐'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleStudentMeal(recordId) {
+      const rec = appState.records.find(r => r.id === recordId);
+      if (!rec) return;
+      const isD1 = appState.activeDay === 'd1';
+      const nowStr = getCurrentTimeHHMM();
+      if (isD1) {
+        rec.d1MealPicked = !rec.d1MealPicked;
+        rec.d1MealTime = rec.d1MealPicked ? nowStr : '';
+        await pushRowUpdatesToGoogleSheet(rec, { d1MealPicked: rec.d1MealPicked });
+      } else {
+        rec.d2MealPicked = !rec.d2MealPicked;
+        rec.d2MealTime = rec.d2MealPicked ? nowStr : '';
+        await pushRowUpdatesToGoogleSheet(rec, { d2MealPicked: rec.d2MealPicked });
+      }
+      refreshAllUIViews();
+      renderUnpickedMealModalContent();
+      showToast(`${(isD1 ? rec.d1MealPicked : rec.d2MealPicked) ? '🍱 已完成領餐核銷' : '↩️ 已取消領餐'}：${rec.studentName}`, 'success');
+    }
+
+    function openUnpickedMealModal(mealType) {
+      appState.unpickedModalMealType = mealType || '葷';
+      const isD1 = appState.activeDay === 'd1';
+      document.getElementById('unpicked-modal-day-badge').textContent = isD1 ? '12/25（五）第一天' : '12/26（六）第二天';
+      document.getElementById('unpicked-modal-title').textContent = mealType === '素' ? '🥬 素食便當未領取名單' : '🍗 葷食便當未領取名單';
+      renderUnpickedMealModalContent();
+      const modal = document.getElementById('unpicked-meal-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUnpickedMealModal() {
+      const modal = document.getElementById('unpicked-meal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderUnpickedMealModalContent() {
+      const isD1 = appState.activeDay === 'd1';
+      const mealType = appState.unpickedModalMealType || '葷';
+      const kw = (document.getElementById('unpicked-modal-search')?.value || '').trim().toLowerCase();
+
+      const list = sortRecordsForRoster(
+        appState.records.filter(r =>
+          r.regStatus === '成功' &&
+          r.meal === mealType &&
+          (isD1 ? r.d1CheckedIn : r.d2CheckedIn) &&
+          !(isD1 ? r.d1MealPicked : r.d2MealPicked)
+        )
+      );
+
+      document.getElementById('unpicked-modal-subtitle').textContent = `共 ${list.length} 位當日已報到學員尚未領取${mealType === '素' ? '素食' : '葷食'}便當`;
+      const filtered = list.filter(r => !kw || `${r.studentName} ${r.schoolName} ${r.gradeLevel}`.toLowerCase().includes(kw));
+
+      const tbody = document.getElementById('unpicked-modal-tbody');
+      if (!tbody) return;
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs">🎉 目前沒有未領取之便當</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((r, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs text-slate-400">${idx + 1}</td>
+          <td class="px-4 py-3 font-bold text-slate-900">${escapeHtml(r.studentName)}</td>
+          <td class="px-4 py-3 text-slate-700">${escapeHtml(r.schoolName)}</td>
+          <td class="px-4 py-3 text-slate-600">${escapeHtml(r.gradeLevel)}</td>
+          <td class="px-4 py-3 text-right">
+            <button type="button" onclick="toggleStudentMeal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">🍱 立即核銷</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
     // 分組設置專區（密碼 2526 解鎖，包含 GitHub WEBP 自動抓取、各組名單匯入與手動課表上傳）
     // -------------------------------------------------------------------------
     const SCHEDULE_GROUP_CODES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -3981,13 +4558,11 @@
     function normalizeGithubRawBaseUrl(inputUrl) {
       const trimmed = String(inputUrl || '').trim().replace(/\/+$/, '');
       if (!trimmed) return '';
-      // 將 https://github.com/user/repo/tree/branch/folder 轉換為 https://raw.githubusercontent.com/user/repo/branch/folder
       const treeMatch = trimmed.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/tree\/([^\/]+)(?:\/(.*))?$/i);
       if (treeMatch) {
         const [, owner, repo, branch, subPath] = treeMatch;
         return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}${subPath ? '/' + subPath : ''}`;
       }
-      // 若直接貼上儲存庫首頁 https://github.com/user/repo，預設指向 main 分支根目錄
       const repoRootMatch = trimmed.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)$/i);
       if (repoRootMatch) {
         const [, owner, repo] = repoRootMatch;
@@ -4094,7 +4669,6 @@
     function getResolvedGroupSchedule(groupCode) {
       const code = normalizeGroupCode(groupCode);
       if (!code) return null;
-      // 若工作人員有針對單一組別手動上傳檔案，優先使用手動檔案；否則自動從 GitHub 資料夾抓取對應 WEBP
       const localItem = appState.groupSchedules[code];
       if (localItem && localItem.dataUrl) {
         return {
@@ -4649,27 +5223,36 @@
     }
 
     function saveAppsScriptUrl() {
-      const val = document.getElementById('apps-script-url-input').value.trim();
+      const val = document.getElementById('apps-script-url-input')?.value.trim();
       if (!val) return;
       appState.appsScriptUrl = val;
-      localStorage.setItem('ntnu_usr_apps_script_url', val);
-      showToast('✅ 已儲存 Apps Script 寫回網址', 'success');
+      try { localStorage.setItem('ntnu_usr_apps_script_url_v1', val); } catch (e) {}
+      showToast('✅ 已儲存 Apps Script 雙向寫回網址', 'success');
     }
 
     function resetDefaultAppsScriptUrl() {
       appState.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
-      document.getElementById('apps-script-url-input').value = DEFAULT_APPS_SCRIPT_URL;
-      localStorage.removeItem('ntnu_usr_apps_script_url');
-      showToast('🔄 已恢復內建強制綁定網址', 'info');
+      const inp = document.getElementById('apps-script-url-input');
+      if (inp) inp.value = DEFAULT_APPS_SCRIPT_URL;
+      try { localStorage.removeItem('ntnu_usr_apps_script_url_v1'); } catch (e) {}
+      showToast('🔄 已恢復為預設強制綁定網址', 'info');
     }
 
     async function testAppsScriptConnection() {
-      showToast('🧪 正在測試 Apps Script 雙向寫回連線...', 'info');
+      if (!appState.appsScriptUrl) {
+        showToast('⚠️ 請先輸入 Apps Script 網址', 'warning');
+        return;
+      }
+      showToast('⏳ 正在測試 Google Apps Script 雙向連線...', 'info');
       try {
-        await fetch(appState.appsScriptUrl, { method: 'GET', mode: 'no-cors' });
-        showToast('✅ 雙向連線請求已送達 Google Apps Script！', 'success');
-      } catch (e) {
-        showToast('❌ 連線失敗，請檢查網址權限設定', 'error');
+        const res = await fetch(`${appState.appsScriptUrl}?action=ping&_=${Date.now()}`);
+        if (res && res.ok) {
+          showToast('✅ 雙向連線測試成功！可即時寫回 Google 試算表', 'success');
+        } else {
+          showToast('⚠️ 收到非預期回應，請確認部署權限為「所有人」', 'warning');
+        }
+      } catch (err) {
+        showToast('⚠️ 跨域測試受限（若為新版 Google 網址，實際寫入仍可正常運作）', 'warning');
       }
     }
 
@@ -4685,60 +5268,60 @@
     }
 
     function renderSheetTable() {
-      const total = appState.records.length;
-      const ok = appState.records.filter(r => r.regStatus === '成功');
-      const pending = appState.records.filter(r => r.regStatus === '審核中');
-      const fail = appState.records.filter(r => r.regStatus === '失敗');
-      const cancelled = appState.records.filter(r => r.regStatus === '🚫 取消報名');
+      const all = appState.records;
+      const okList = all.filter(r => r.regStatus === '成功');
+      const pendingList = all.filter(r => r.regStatus === '審核中');
+      const failList = all.filter(r => r.regStatus === '失敗');
+      const cancelList = all.filter(r => r.regStatus === '🚫 取消報名');
 
-      document.getElementById('sheet-stat-total').textContent = total;
-      document.getElementById('sheet-stat-ok').textContent = ok.length;
-      document.getElementById('sheet-stat-pending').textContent = pending.length;
-      document.getElementById('sheet-stat-fail').textContent = fail.length;
-      document.getElementById('sheet-stat-cancelled').textContent = cancelled.length;
+      document.getElementById('sheet-stat-total').textContent = all.length;
+      document.getElementById('sheet-stat-ok').textContent = okList.length;
+      document.getElementById('sheet-stat-pending').textContent = pendingList.length;
+      document.getElementById('sheet-stat-fail').textContent = failList.length;
+      document.getElementById('sheet-stat-cancelled').textContent = cancelList.length;
 
-      const d1Ci = ok.filter(r => r.d1CheckedIn);
-      const d1Meal = d1Ci.filter(r => r.d1MealPicked);
-      const d1Rate = ok.length ? Math.round((d1Ci.length / ok.length) * 100) : 0;
+      const d1Ci = okList.filter(r => r.d1CheckedIn);
+      const d1Meal = okList.filter(r => r.d1MealPicked);
+      const d1Rate = okList.length ? Math.round((d1Ci.length / okList.length) * 100) : 0;
       document.getElementById('sheet-d1-rate').textContent = `報到率 ${d1Rate}%`;
       document.getElementById('sheet-d1-ci').textContent = d1Ci.length;
-      document.getElementById('sheet-d1-exp').textContent = ok.length;
+      document.getElementById('sheet-d1-exp').textContent = okList.length;
       document.getElementById('sheet-d1-meal').textContent = d1Meal.length;
       document.getElementById('sheet-d1-meal-detail').textContent = `(葷${d1Meal.filter(r => r.meal !== '素').length}/素${d1Meal.filter(r => r.meal === '素').length})`;
 
-      const d2Ci = ok.filter(r => r.d2CheckedIn);
-      const d2Meal = d2Ci.filter(r => r.d2MealPicked);
-      const d2Rate = ok.length ? Math.round((d2Ci.length / ok.length) * 100) : 0;
+      const d2Ci = okList.filter(r => r.d2CheckedIn);
+      const d2Meal = okList.filter(r => r.d2MealPicked);
+      const d2Rate = okList.length ? Math.round((d2Ci.length / okList.length) * 100) : 0;
       document.getElementById('sheet-d2-rate').textContent = `報到率 ${d2Rate}%`;
       document.getElementById('sheet-d2-ci').textContent = d2Ci.length;
-      document.getElementById('sheet-d2-exp').textContent = ok.length;
+      document.getElementById('sheet-d2-exp').textContent = okList.length;
       document.getElementById('sheet-d2-meal').textContent = d2Meal.length;
       document.getElementById('sheet-d2-meal-detail').textContent = `(葷${d2Meal.filter(r => r.meal !== '素').length}/素${d2Meal.filter(r => r.meal === '素').length})`;
 
       const fReg = document.getElementById('sheet-filter-reg')?.value || 'ALL';
-      const fDay = document.getElementById('sheet-filter-daystatus')?.value || 'ALL';
+      const fDayStatus = document.getElementById('sheet-filter-daystatus')?.value || 'ALL';
       const fSchool = document.getElementById('sheet-filter-school')?.value || 'ALL';
       const fSearch = (document.getElementById('sheet-search-input')?.value || '').trim().toLowerCase();
 
-      const rows = appState.records.filter(r => {
+      const rows = all.filter(r => {
         if (fReg !== 'ALL' && r.regStatus !== fReg) return false;
         if (fSchool !== 'ALL' && r.schoolName !== fSchool) return false;
-        if (fDay === 'D1_ARRIVED' && !r.d1CheckedIn) return false;
-        if (fDay === 'D1_UNARRIVED' && r.d1CheckedIn) return false;
-        if (fDay === 'D1_MEAL_PICKED' && !r.d1MealPicked) return false;
-        if (fDay === 'D1_MEAL_UNPICKED' && (!r.d1CheckedIn || r.d1MealPicked)) return false;
-        if (fDay === 'D2_ARRIVED' && !r.d2CheckedIn) return false;
-        if (fDay === 'D2_UNARRIVED' && r.d2CheckedIn) return false;
-        if (fDay === 'D2_MEAL_PICKED' && !r.d2MealPicked) return false;
-        if (fDay === 'D2_MEAL_UNPICKED' && (!r.d2CheckedIn || r.d2MealPicked)) return false;
-        if (fSearch && !`${r.studentName} ${r.schoolName} ${r.classDisplay} ${r.phone}`.toLowerCase().includes(fSearch)) return false;
+        if (fDayStatus === 'D1_ARRIVED' && !r.d1CheckedIn) return false;
+        if (fDayStatus === 'D1_UNARRIVED' && r.d1CheckedIn) return false;
+        if (fDayStatus === 'D1_MEAL_PICKED' && !r.d1MealPicked) return false;
+        if (fDayStatus === 'D1_MEAL_UNPICKED' && (!r.d1CheckedIn || r.d1MealPicked)) return false;
+        if (fDayStatus === 'D2_ARRIVED' && !r.d2CheckedIn) return false;
+        if (fDayStatus === 'D2_UNARRIVED' && r.d2CheckedIn) return false;
+        if (fDayStatus === 'D2_MEAL_PICKED' && !r.d2MealPicked) return false;
+        if (fDayStatus === 'D2_MEAL_UNPICKED' && (!r.d2CheckedIn || r.d2MealPicked)) return false;
+        if (fSearch && !`${r.studentName} ${r.schoolName} ${r.classDisplay} ${r.phone} ${r.guardianName}`.toLowerCase().includes(fSearch)) return false;
         return true;
       });
 
       const tbody = document.getElementById('sheet-overview-tbody');
       if (!tbody) return;
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="15" class="px-4 py-8 text-center text-slate-400">查無符合篩選條件之資料</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="15" class="px-4 py-8 text-center text-slate-400">查無符合條件之資料</td></tr>';
         return;
       }
 
@@ -4758,38 +5341,37 @@
             <td class="px-3 py-2.5 text-slate-700">${escapeHtml(r.guardianName)}</td>
             <td class="px-3 py-2.5 font-mono text-slate-700">${escapeHtml(r.phone)}</td>
             <td class="px-3 py-2.5 space-x-1">
-              <button type="button" onclick="quickToggleDayCell('${r.id}', 'd1CheckedIn')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d1CheckedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">12/25 ${r.d1CheckedIn ? '✅' : '⏳'}</button>
-              <button type="button" onclick="quickToggleDayCell('${r.id}', 'd2CheckedIn')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d2CheckedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">12/26 ${r.d2CheckedIn ? '✅' : '⏳'}</button>
+              <button type="button" onclick="toggleSheetRowFlag('${r.id}', 'd1CheckedIn')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d1CheckedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">12/25 ${r.d1CheckedIn ? '✅' : '⏳'}</button>
+              <button type="button" onclick="toggleSheetRowFlag('${r.id}', 'd2CheckedIn')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d2CheckedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">12/26 ${r.d2CheckedIn ? '✅' : '⏳'}</button>
             </td>
             <td class="px-3 py-2.5">
-              <button type="button" onclick="quickToggleDayCell('${r.id}', 'd1MealPicked')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d1MealPicked ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-500'}">${r.d1MealPicked ? '🍱 已領' : '未領'}</button>
+              <button type="button" onclick="toggleSheetRowFlag('${r.id}', 'd1MealPicked')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d1MealPicked ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-500'}">${r.d1MealPicked ? '🍱 已領' : '未領'}</button>
             </td>
             <td class="px-3 py-2.5">
-              <button type="button" onclick="quickToggleDayCell('${r.id}', 'd2MealPicked')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d2MealPicked ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-500'}">${r.d2MealPicked ? '🍱 已領' : '未領'}</button>
+              <button type="button" onclick="toggleSheetRowFlag('${r.id}', 'd2MealPicked')" class="px-2 py-0.5 rounded text-[11px] font-bold ${r.d2MealPicked ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-500'}">${r.d2MealPicked ? '🍱 已領' : '未領'}</button>
             </td>
             <td class="px-3 py-2.5 text-right space-x-1">
-              <button type="button" onclick="openEditStatusModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">狀態</button>
+              <button type="button" onclick="openEditStatusModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold">狀態</button>
               <button type="button" onclick="openDataCorrectionModal('${r.id}', 'admin')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">修正</button>
             </td>
           </tr>
         `;
       }).join('');
-
       bindStickyScrollbar('sheet-table-scroll-box', 'sheet-table-sticky-scroll', 'sheet-table-sticky-inner');
     }
 
-    async function quickToggleDayCell(recordId, fieldKey) {
+    async function toggleSheetRowFlag(recordId, fieldName) {
       const rec = appState.records.find(r => r.id === recordId);
       if (!rec) return;
-      rec[fieldKey] = !rec[fieldKey];
+      rec[fieldName] = !rec[fieldName];
       const nowStr = getCurrentTimeHHMM();
-      if (fieldKey === 'd1CheckedIn') rec.d1CheckInTime = rec.d1CheckedIn ? nowStr : '';
-      if (fieldKey === 'd2CheckedIn') rec.d2CheckInTime = rec.d2CheckedIn ? nowStr : '';
-      if (fieldKey === 'd1MealPicked') rec.d1MealTime = rec.d1MealPicked ? nowStr : '';
-      if (fieldKey === 'd2MealPicked') rec.d2MealTime = rec.d2MealPicked ? nowStr : '';
+      if (fieldName === 'd1CheckedIn') rec.d1CheckInTime = rec[fieldName] ? nowStr : '';
+      if (fieldName === 'd2CheckedIn') rec.d2CheckInTime = rec[fieldName] ? nowStr : '';
+      if (fieldName === 'd1MealPicked') rec.d1MealTime = rec[fieldName] ? nowStr : '';
+      if (fieldName === 'd2MealPicked') rec.d2MealTime = rec[fieldName] ? nowStr : '';
       refreshAllUIViews();
-      await pushRowUpdatesToGoogleSheet(rec, { [fieldKey]: rec[fieldKey] });
-      showToast(`✅ 已更新「${rec.studentName}」狀態並寫回試算表`, 'success');
+      await pushRowUpdatesToGoogleSheet(rec, { [fieldName]: rec[fieldName] });
+      showToast(`✅ 已更新「${rec.studentName}」狀態並同步寫回`, 'success');
     }
 
     function openEditStatusModal(recordId) {
@@ -4812,8 +5394,9 @@
     }
 
     function toggleFailReasonField() {
-      const st = document.getElementById('edit-reg-status').value;
-      document.getElementById('edit-fail-reason-wrap')?.classList.toggle('hidden', st === '成功');
+      const st = document.getElementById('edit-reg-status')?.value;
+      const wrap = document.getElementById('edit-fail-reason-wrap');
+      if (wrap) wrap.classList.toggle('hidden', st === '成功');
     }
 
     async function saveEditedStatus(e) {
@@ -4826,437 +5409,38 @@
       closeEditStatusModal();
       refreshAllUIViews();
       await pushRowUpdatesToGoogleSheet(rec, { regStatus: rec.regStatus, failReason: rec.failReason });
-      showToast(`✅ 已更新「${rec.studentName}」審核狀態`, 'success');
+      showToast(`✅ 已更新「${rec.studentName}」報名狀態為【${rec.regStatus}】`, 'success');
     }
 
     // =========================================================================
-    // 8. 帶班老師專區（密碼驗證防護 + 依組別與日期顯示專屬課表與學員名單）
+    // 9. 照片更換密碼驗證（海報原圖 & 公告區分組名單圖檔）
     // =========================================================================
-    function resetTeacherPageState() {
-      document.getElementById('teacher-lock-screen')?.classList.toggle('hidden', appState.teacherUnlocked);
-      document.getElementById('teacher-unlocked-content')?.classList.toggle('hidden', !appState.teacherUnlocked);
-    }
+    let pendingPhotoTarget = '';
 
-    function unlockTeacherZone(e) {
-      e.preventDefault();
-      const inputEl = document.getElementById('teacher-pwd-input');
-      const errEl = document.getElementById('teacher-pwd-error');
-      const val = inputEl ? inputEl.value : '';
-      if (val === TEACHER_ZONE_PASSWORD) {
-        appState.teacherUnlocked = true;
-        errEl?.classList.add('hidden');
-        if (inputEl) inputEl.value = '';
-        resetTeacherPageState();
-        renderTeacherZone();
-        showToast('🔓 帶班老師專區已解鎖', 'success');
-      } else {
-        errEl?.classList.remove('hidden');
-      }
-    }
-
-    function lockTeacherZone() {
-      appState.teacherUnlocked = false;
-      resetTeacherPageState();
-      showToast('🔒 帶班老師專區已鎖定', 'info');
-    }
-
-    function onTeacherSelectionChange() {
-      const grp = document.getElementById('teacher-group-select')?.value || '';
-      const day = document.getElementById('teacher-day-select')?.value || 'd1';
-      appState.teacherGroup = grp;
-      appState.teacherDay = day;
-      renderTeacherZone();
-    }
-
-    function toggleTeacherScheduleCollapse() {
-      appState.teacherScheduleCollapsed = !appState.teacherScheduleCollapsed;
-      const body = document.getElementById('teacher-schedule-body');
-      if (body) body.classList.toggle('hidden', appState.teacherScheduleCollapsed);
-    }
-
-    function renderTeacherZone() {
-      if (!appState.teacherUnlocked) {
-        resetTeacherPageState();
-        return;
-      }
-      const grp = appState.teacherGroup;
-      const day = appState.teacherDay || 'd1';
-      const isD1 = day === 'd1';
-      const dayLabel = isD1 ? '12/25（五）第一天' : '12/26（六）第二天';
-      const emptyPrompt = document.getElementById('teacher-empty-prompt');
-      const workspace = document.getElementById('teacher-workspace');
-
-      if (!grp) {
-        emptyPrompt?.classList.remove('hidden');
-        workspace?.classList.add('hidden');
-        return;
-      }
-
-      emptyPrompt?.classList.add('hidden');
-      workspace?.classList.remove('hidden');
-
-      // 1. 渲染該組別課表（連動工作人後台「分組設置專區」與 GitHub 資料夾）
-      const schTitle = document.getElementById('teacher-schedule-title');
-      const schMeta = document.getElementById('teacher-schedule-meta');
-      const schBody = document.getElementById('teacher-schedule-body');
-      const schDl = document.getElementById('teacher-schedule-download');
-      const item = getResolvedGroupSchedule(grp);
-
-      if (schTitle) schTitle.textContent = `${grp}組 專屬營隊課表（${dayLabel}）`;
-      if (item && item.dataUrl) {
-        if (schMeta) {
-          schMeta.textContent = item.source === 'github'
-            ? `・來源：GitHub 自動同步（${item.fileName}）`
-            : `・檔案：${item.fileName}（更新於 ${item.uploadedAt || '已匯入'}）`;
-        }
-        if (schDl) {
-          schDl.classList.remove('hidden');
-        }
-        if (schBody) {
-          if (item.fileType === 'pdf') {
-            schBody.innerHTML = `<iframe src="${item.dataUrl}" title="${grp}組專屬課表" class="w-full h-[56vh] rounded-lg border border-slate-200 bg-white"></iframe>`;
-          } else {
-            schBody.innerHTML = `
-              <img
-                src="${item.dataUrl}"
-                data-try-idx="0"
-                alt="${grp}組專屬課表"
-                onerror="handleScheduleImgFallback(this, '${grp}')"
-                class="max-w-full h-auto rounded-lg shadow-xs block mx-auto"
-              />
-            `;
-          }
-        }
-      } else {
-        if (schMeta) schMeta.textContent = '・尚未設定 GitHub 資料夾或上傳課表';
-        if (schDl) schDl.classList.add('hidden');
-        if (schBody) {
-          schBody.innerHTML = `
-            <div class="text-center py-6 px-4 text-xs text-slate-500">
-              📅 工作人員尚未於「工作人後台 → 分組設置」設定 GitHub 資料夾或上傳 <strong>${grp}組</strong> 之課表檔案。
-            </div>
-          `;
-        }
-      }
-
-      // 2. 篩選該組別錄取學員（並依學生編號排序）
-      const groupMembers = sortRecordsForRoster(
-        appState.records.filter(r => {
-          if (r.regStatus !== '成功') return false;
-          const rGroup = r.groupCode || normalizeGroupCode(r.groupName);
-          return rGroup === grp;
-        })
-      );
-
-      const arrivedCount = groupMembers.filter(r => isD1 ? r.d1CheckedIn : r.d2CheckedIn).length;
-      const mealPickedCount = groupMembers.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked).length;
-
-      const rosterTitle = document.getElementById('teacher-roster-title');
-      const rosterStats = document.getElementById('teacher-roster-stats');
-      if (rosterTitle) rosterTitle.textContent = `${grp}組 學員名單與現場點名領餐（${dayLabel}）`;
-      if (rosterStats) {
-        rosterStats.innerHTML = `
-          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">應到：${groupMembers.length} 人</span>
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已報到：${arrivedCount} / ${groupMembers.length}</span>
-          <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800">已領餐：${mealPickedCount} / ${groupMembers.length}</span>
-        `;
-      }
-
-      const tbody = document.getElementById('teacher-roster-tbody');
-      if (!tbody) return;
-      if (!groupMembers.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">目前「${grp}組」尚無已錄取學員資料（請確認工作人後台分組設置或試算表分組欄）。</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = groupMembers.map((r, idx) => {
-        const ci = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
-        const ciTime = isD1 ? r.d1CheckInTime : r.d2CheckInTime;
-        const mealPicked = isD1 ? r.d1MealPicked : r.d2MealPicked;
-        const mealTime = isD1 ? r.d1MealTime : r.d2MealTime;
-        const studentNoText = r.customStudentNo ? escapeHtml(r.customStudentNo) : `${grp}${String(idx + 1).padStart(2, '0')}`;
-        const schoolGradeText = [r.schoolName, r.gradeLevel, r.classDisplay].filter(Boolean).join(' ・ ');
-        const isLeaveToday = (isD1 && /12\/25|第一[天日]/.test(r.failReason || '')) || (!isD1 && /12\/26|第二[天日]/.test(r.failReason || ''));
-
-        return `
-          <tr class="hover:bg-purple-50/30 ${isLeaveToday ? 'bg-amber-50/40' : ''}">
-            <td class="px-3.5 py-3 font-mono font-extrabold text-xs text-purple-700 whitespace-nowrap">${studentNoText}</td>
-            <td class="px-3.5 py-3 text-center whitespace-nowrap">
-              <button type="button" onclick="toggleTeacherStudentCheckIn('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${ci ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700'}">
-                ${ci ? `✅ 已報到 ${ciTime}` : '⏳ 未報到（點擊簽到）'}
-              </button>
-            </td>
-            <td class="px-3.5 py-3 text-center whitespace-nowrap">
-              <button type="button" onclick="toggleTeacherStudentMeal('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mealPicked ? 'bg-orange-100 hover:bg-orange-200 text-orange-800' : 'bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700'}">
-                ${mealPicked ? `🍱 已領餐 ${mealTime}` : '⬜ 未領餐（點擊核銷）'}
-              </button>
-            </td>
-            <td class="px-3.5 py-3 text-slate-700 text-xs">${escapeHtml(schoolGradeText)}</td>
-            <td class="px-3.5 py-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(r.studentName)}</td>
-            <td class="px-3.5 py-3 font-mono text-xs whitespace-nowrap">
-              ${r.phone ? `<a href="tel:${escapeHtml(r.phone)}" class="text-blue-600 hover:underline font-bold">${escapeHtml(r.phone)}</a>` : '<span class="text-slate-400">—</span>'}
-            </td>
-            <td class="px-3.5 py-3 whitespace-nowrap">
-              ${r.meal === '素'
-                ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🥬 素食</span>'
-                : '<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold">🍗 葷食</span>'}
-            </td>
-            <td class="px-3.5 py-3 text-xs">
-              ${r.failReason
-                ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg ${isLeaveToday ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300' : 'bg-slate-100 text-slate-700'}">${escapeHtml(r.failReason)}</span>`
-                : '<span class="text-slate-400">—</span>'}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function toggleTeacherStudentCheckIn(recordId) {
-      const rec = appState.records.find(r => r.id === recordId);
-      if (!rec) return;
-      const isD1 = (appState.teacherDay || 'd1') === 'd1';
-      const nowStr = getCurrentTimeHHMM();
-      if (isD1) {
-        rec.d1CheckedIn = !rec.d1CheckedIn;
-        rec.d1CheckInTime = rec.d1CheckedIn ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: rec.d1CheckedIn });
-      } else {
-        rec.d2CheckedIn = !rec.d2CheckedIn;
-        rec.d2CheckInTime = rec.d2CheckedIn ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: rec.d2CheckedIn });
-      }
-      refreshAllUIViews();
-      showToast(`${(isD1 ? rec.d1CheckedIn : rec.d2CheckedIn) ? '✅ 已同步標記報到' : '↩️ 已取消報到'}：${rec.studentName}`, 'success');
-    }
-
-    async function toggleTeacherStudentMeal(recordId) {
-      const rec = appState.records.find(r => r.id === recordId);
-      if (!rec) return;
-      const isD1 = (appState.teacherDay || 'd1') === 'd1';
-      const nowStr = getCurrentTimeHHMM();
-      if (isD1) {
-        rec.d1MealPicked = !rec.d1MealPicked;
-        rec.d1MealTime = rec.d1MealPicked ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d1MealPicked: rec.d1MealPicked });
-      } else {
-        rec.d2MealPicked = !rec.d2MealPicked;
-        rec.d2MealTime = rec.d2MealPicked ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d2MealPicked: rec.d2MealPicked });
-      }
-      refreshAllUIViews();
-      showToast(`${(isD1 ? rec.d1MealPicked : rec.d2MealPicked) ? '🍱 已同步核銷領餐' : '↩️ 已取消領餐'}：${rec.studentName}`, 'success');
-    }
-
-    // =========================================================================
-    // 8-2. 餐飲查詢與領餐核銷面板（renderMealsPanel & 未領餐名單彈窗）
-    // =========================================================================
-    function renderMealsPanel() {
-      const isD1 = appState.activeDay === 'd1';
-      const approved = sortRecordsForRoster(appState.records.filter(r => r.regStatus === '成功'));
-      const totalMeat = approved.filter(r => r.meal !== '素');
-      const totalVeg = approved.filter(r => r.meal === '素');
-
-      const arrivedAll = approved.filter(r => isD1 ? r.d1CheckedIn : r.d2CheckedIn);
-      const arrivedMeat = arrivedAll.filter(r => r.meal !== '素');
-      const arrivedVeg = arrivedAll.filter(r => r.meal === '素');
-
-      const pickedMeat = arrivedMeat.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked);
-      const pickedVeg = arrivedVeg.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked);
-      const pickedAll = pickedMeat.length + pickedVeg.length;
-
-      const unpickedMeatCount = arrivedMeat.length - pickedMeat.length;
-      const unpickedVegCount = arrivedVeg.length - pickedVeg.length;
-      const overallPct = arrivedAll.length ? Math.round((pickedAll / arrivedAll.length) * 100) : 0;
-
-      const elMeatTotal = document.getElementById('meal-meat-total-note');
-      const elMeatPicked = document.getElementById('meal-meat-picked');
-      const elMeatArrived = document.getElementById('meal-meat-arrived');
-      const elMeatBadge = document.getElementById('meal-meat-unpicked-badge');
-
-      if (elMeatTotal) elMeatTotal.textContent = `全體錄取預訂：${totalMeat.length} 份`;
-      if (elMeatPicked) elMeatPicked.textContent = pickedMeat.length;
-      if (elMeatArrived) elMeatArrived.textContent = arrivedMeat.length;
-      if (elMeatBadge) elMeatBadge.textContent = `未領 ${unpickedMeatCount} 份・檢視名單 ↗`;
-
-      const elVegTotal = document.getElementById('meal-veg-total-note');
-      const elVegPicked = document.getElementById('meal-veg-picked');
-      const elVegArrived = document.getElementById('meal-veg-arrived');
-      const elVegBadge = document.getElementById('meal-veg-unpicked-badge');
-
-      if (elVegTotal) elVegTotal.textContent = `全體錄取預訂：${totalVeg.length} 份`;
-      if (elVegPicked) elVegPicked.textContent = pickedVeg.length;
-      if (elVegArrived) elVegArrived.textContent = arrivedVeg.length;
-      if (elVegBadge) elVegBadge.textContent = `未領 ${unpickedVegCount} 份・檢視名單 ↗`;
-
-      const elOverallPct = document.getElementById('meal-overall-pct');
-      const elAllPicked = document.getElementById('meal-all-picked');
-      const elAllArrived = document.getElementById('meal-all-arrived');
-
-      if (elOverallPct) elOverallPct.textContent = `${overallPct}%`;
-      if (elAllPicked) elAllPicked.textContent = pickedAll;
-      if (elAllArrived) elAllArrived.textContent = arrivedAll.length;
-
-      const fSchool = document.getElementById('meal-filter-school')?.value || 'ALL';
-      const fType = document.getElementById('meal-filter-type')?.value || 'ALL';
-      const fStatus = document.getElementById('meal-filter-status')?.value || 'ALL';
-      const fSearch = (document.getElementById('meal-search-input')?.value || '').trim().toLowerCase();
-
-      const filtered = arrivedAll.filter(r => {
-        const picked = isD1 ? r.d1MealPicked : r.d2MealPicked;
-        if (fSchool !== 'ALL' && r.schoolName !== fSchool) return false;
-        if (fType !== 'ALL' && r.meal !== fType) return false;
-        if (fStatus === 'PICKED' && !picked) return false;
-        if (fStatus === 'UNPICKED' && picked) return false;
-        if (fSearch && !`${r.studentName} ${r.schoolName} ${r.gradeLevel} ${r.classDisplay}`.toLowerCase().includes(fSearch)) return false;
-        return true;
-      });
-
-      const grid = document.getElementById('meal-cards-grid');
-      if (!grid) return;
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-400 text-xs">目前沒有符合篩選條件之當日已報到學員</div>';
-        return;
-      }
-
-      grid.innerHTML = filtered.map(r => {
-        const picked = isD1 ? r.d1MealPicked : r.d2MealPicked;
-        const pickTime = isD1 ? r.d1MealTime : r.d2MealTime;
-        const isVeg = r.meal === '素';
-        const gCode = r.groupCode || normalizeGroupCode(r.groupName);
-
-        return `
-          <div class="p-4 rounded-2xl border ${picked ? 'bg-slate-50 border-slate-200' : 'bg-white border-blue-200 shadow-xs'} flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(r.studentName)}</span>
-                  ${gCode ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">${gCode}組</span>` : ''}
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.schoolName)} ・ ${escapeHtml(r.gradeLevel)} ${escapeHtml(r.classDisplay)}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${isVeg ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800'}">
-                ${isVeg ? '🥬 素食' : '🍗 葷食'}
-              </span>
-            </div>
-            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold ${picked ? 'text-emerald-700' : 'text-amber-600'}">
-                ${picked ? `✅ 已領餐 ${pickTime}` : '⏳ 尚未領餐'}
-              </span>
-              <button type="button" onclick="toggleStudentMealPickup('${r.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${picked ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs'}">
-                ${picked ? '取消核銷' : '🍱 確認領餐'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function toggleStudentMealPickup(recordId) {
-      const rec = appState.records.find(r => r.id === recordId);
-      if (!rec) return;
-      const isD1 = appState.activeDay === 'd1';
-      const nowStr = getCurrentTimeHHMM();
-      if (isD1) {
-        rec.d1MealPicked = !rec.d1MealPicked;
-        rec.d1MealTime = rec.d1MealPicked ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d1MealPicked: rec.d1MealPicked });
-      } else {
-        rec.d2MealPicked = !rec.d2MealPicked;
-        rec.d2MealTime = rec.d2MealPicked ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d2MealPicked: rec.d2MealPicked });
-      }
-      refreshAllUIViews();
-      renderUnpickedMealModalContent();
-      showToast(`${(isD1 ? rec.d1MealPicked : rec.d2MealPicked) ? '🍱 已完成領餐核銷' : '↩️ 已取消領餐核銷'}：${rec.studentName}`, 'success');
-    }
-
-    function openUnpickedMealModal(mealType) {
-      appState.unpickedModalMealType = mealType === '素' ? '素' : '葷';
-      const isD1 = appState.activeDay === 'd1';
-      const badge = document.getElementById('unpicked-modal-day-badge');
-      const title = document.getElementById('unpicked-modal-title');
-      if (badge) badge.textContent = isD1 ? '12/25（五）第一天' : '12/26（六）第二天';
-      if (title) title.textContent = appState.unpickedModalMealType === '素' ? '🥬 素食便當未領取名單' : '🍗 葷食便當未領取名單';
-      renderUnpickedMealModalContent();
-      const modal = document.getElementById('unpicked-meal-modal');
+    function requestPhotoAuth(target) {
+      pendingPhotoTarget = target;
+      const modal = document.getElementById('photo-auth-modal');
+      const err = document.getElementById('photo-auth-pwd-error');
+      const inp = document.getElementById('photo-auth-pwd-input');
+      if (err) err.classList.add('hidden');
+      if (inp) inp.value = '';
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
     }
 
-    function closeUnpickedMealModal() {
-      const modal = document.getElementById('unpicked-meal-modal');
+    function closePhotoAuthModal() {
+      const modal = document.getElementById('photo-auth-modal');
       if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
     }
 
-    function renderUnpickedMealModalContent() {
-      const isD1 = appState.activeDay === 'd1';
-      const mealType = appState.unpickedModalMealType || '葷';
-      const kw = (document.getElementById('unpicked-modal-search')?.value || '').trim().toLowerCase();
-
-      const unpickedList = sortRecordsForRoster(
-        appState.records.filter(r => {
-          if (r.regStatus !== '成功') return false;
-          const ci = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
-          const picked = isD1 ? r.d1MealPicked : r.d2MealPicked;
-          return ci && !picked && r.meal === mealType;
-        })
-      );
-
-      const subtitle = document.getElementById('unpicked-modal-subtitle');
-      if (subtitle) subtitle.textContent = `共 ${unpickedList.length} 位當日已報到學員尚未領取${mealType === '素' ? '素食' : '葷食'}便當`;
-
-      const filtered = unpickedList.filter(r => !kw || `${r.studentName} ${r.schoolName} ${r.gradeLevel}`.toLowerCase().includes(kw));
-      const tbody = document.getElementById('unpicked-modal-tbody');
-      if (!tbody) return;
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs">🎉 目前沒有未領取${mealType === '素' ? '素食' : '葷食'}便當的已報到學員</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((r, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-mono text-xs text-slate-400">${idx + 1}</td>
-          <td class="px-4 py-3 font-bold text-slate-900">${escapeHtml(r.studentName)}</td>
-          <td class="px-4 py-3 text-slate-700">${escapeHtml(r.schoolName)}</td>
-          <td class="px-4 py-3 text-slate-600">${escapeHtml(r.gradeLevel)}</td>
-          <td class="px-4 py-3 text-right">
-            <button type="button" onclick="toggleStudentMealPickup('${r.id}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">🍱 立即核銷</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 9. 更換照片密碼驗證（海報原圖 & 分組名單照片）
-    // =========================================================================
-    let pendingPhotoTarget = '';
-
-    function requestPhotoAuth(target) {
-      pendingPhotoTarget = target;
-      const sub = document.getElementById('photo-auth-subtitle');
-      if (sub) sub.textContent = target === 'poster' ? '請輸入管理密碼以切換首頁海報原圖' : '請輸入管理密碼以載入／更換分組名單圖檔';
-      document.getElementById('photo-auth-pwd-input').value = '';
-      document.getElementById('photo-auth-pwd-error')?.classList.add('hidden');
-      const modal = document.getElementById('photo-auth-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePhotoAuthModal() {
-      const modal = document.getElementById('photo-auth-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
     function verifyPhotoAuthPassword(e) {
       e.preventDefault();
-      const val = document.getElementById('photo-auth-pwd-input').value;
+      const val = document.getElementById('photo-auth-pwd-input')?.value || '';
       const err = document.getElementById('photo-auth-pwd-error');
       if (val !== SHEET_OVERVIEW_PASSWORD) {
         err?.classList.remove('hidden');
@@ -5264,106 +5448,88 @@
       }
       closePhotoAuthModal();
       if (pendingPhotoTarget === 'poster') {
-        document.getElementById('poster-upload')?.click();
+        const up = document.getElementById('poster-upload');
+        if (up) { up.value = ''; up.click(); }
       } else if (pendingPhotoTarget === 'roster') {
-        document.getElementById('group-roster-file-input')?.click();
+        const up = document.getElementById('group-roster-file-input');
+        if (up) { up.value = ''; up.click(); }
       }
     }
 
-    document.getElementById('poster-upload')?.addEventListener('change', function (e) {
+    function resetPosterMode() {
+      document.getElementById('uploaded-poster-wrapper')?.classList.add('hidden');
+      document.getElementById('reset-poster-btn')?.classList.add('hidden');
+      document.getElementById('svg-poster-stage')?.classList.remove('hidden');
+    }
+
+    function handleGroupRosterFileUpload(e) {
       const file = e.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        document.getElementById('uploaded-poster-img').src = ev.target.result;
-        document.getElementById('uploaded-poster-wrapper')?.classList.remove('hidden');
-        document.getElementById('svg-poster-stage')?.classList.add('hidden');
-        document.getElementById('reset-poster-btn')?.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function resetPosterMode() {
-      document.getElementById('uploaded-poster-wrapper')?.classList.add('hidden');
-      document.getElementById('svg-poster-stage')?.classList.remove('hidden');
-      document.getElementById('reset-poster-btn')?.classList.add('hidden');
-    }
-
-    function handleGroupRosterFileUpload(event) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const dataUrl = e.target.result;
+        const dataUrl = ev.target.result;
         const img = document.getElementById('group-roster-photo-img');
         const placeholder = document.getElementById('group-roster-photo-placeholder');
         if (img) {
           img.src = dataUrl;
           img.classList.remove('hidden');
         }
-        placeholder?.classList.add('hidden');
-        try {
-          localStorage.setItem('ntnu_usr_group_roster_photo_v1', dataUrl);
-        } catch (err) {}
-        showToast('✅ 已更新「分組名單」圖片！', 'success');
+        if (placeholder) placeholder.classList.add('hidden');
+        try { localStorage.setItem('ntnu_usr_group_roster_photo_v1', dataUrl); } catch (err) {}
+        showToast('✅ 已更新分組名單圖片！', 'success');
       };
       reader.readAsDataURL(file);
     }
 
+    async function refreshGithubRosterPhoto() {
+      try { localStorage.removeItem('ntnu_usr_group_roster_photo_v1'); } catch (e) {}
+      await window.fetchGithubRosterFolderImages();
+      const img = document.getElementById('group-roster-photo-img');
+      const urls = window.GROUP_ROSTER_GITHUB_URLS || [];
+      if (img && urls.length) {
+        img.dataset.tryIdx = '0';
+        img.src = `${urls[0]}?_=${Date.now()}`;
+        showToast('🔄 已重新從 GitHub 抓取最新分組名單圖檔', 'info');
+      }
+    }
+
     function downloadGroupRosterPhoto() {
       const img = document.getElementById('group-roster-photo-img');
-      const activeUrl = img?.currentSrc || img?.src || (window.GROUP_ROSTER_GITHUB_URLS?.[0] || '');
-      if (!activeUrl) return;
-      const rawName = activeUrl.startsWith('data:')
-        ? '臺師大USR自然科學實驗營隊_分組名單.webp'
-        : decodeURIComponent(activeUrl.split('/').pop() || 'group_roster.webp');
-      downloadScheduleAsset(activeUrl, rawName);
-    }
-
-    async function refreshGithubRosterPhoto() {
-      try {
-        localStorage.removeItem('ntnu_usr_group_roster_photo_v1');
-      } catch (e) {}
-      showToast('🔄 正在從 GitHub roster 資料夾抓取最新分組名單...', 'info');
-      const urls = await window.fetchGithubRosterFolderImages(window.GROUP_ROSTER_GITHUB_FOLDER_URL);
-      const img = document.getElementById('group-roster-photo-img');
-      const placeholder = document.getElementById('group-roster-photo-placeholder');
-      const finalList = urls.length ? urls : (window.GROUP_ROSTER_GITHUB_URLS || []);
-      if (img && finalList.length) {
-        img.dataset.tryIdx = '0';
-        img.src = `${finalList[0]}?t=${Date.now()}`;
-        img.classList.remove('hidden');
-        placeholder?.classList.add('hidden');
-      }
+      const url = img?.currentSrc || img?.src;
+      if (!url) return;
+      downloadScheduleAsset(url, '臺師大USR自然科學實驗營_分組名單.webp');
     }
 
     // =========================================================================
-    // 10. 清冊匯出（管理員 999999 & 各校查詢專區自訂欄位匯出 Excel）
+    // 10. Excel 清冊匯出（管理員 999999 & 各校查詢專區）
     // =========================================================================
-    function formatExportFieldValue(rec, key, masked) {
-      if (key === 'groupName') {
-        const gCode = rec.groupCode || normalizeGroupCode(rec.groupName);
-        return gCode ? `${gCode}組` : '';
+    function formatExportFieldValue(rec, fieldKey, useMask) {
+      const gCode = rec.groupCode || normalizeGroupCode(rec.groupName);
+      switch (fieldKey) {
+        case 'regStatus': return rec.regStatus;
+        case 'groupName': return gCode ? `${gCode}組` : '未分組';
+        case 'gradeLevel': return rec.gradeLevel || '';
+        case 'schoolName': return rec.schoolName || '';
+        case 'classDisplay': return rec.classDisplay || '';
+        case 'seatDisplay': return rec.seatDisplay || '';
+        case 'studentDob': return useMask ? maskDob(rec.studentDob) : (rec.studentDob || '');
+        case 'studentId': return useMask ? maskIdNumber(rec.studentId) : (rec.studentId || '');
+        case 'guardianName': return useMask ? maskName(rec.guardianName) : (rec.guardianName || '');
+        case 'guardianDob': return useMask ? maskDob(rec.guardianDob) : (rec.guardianDob || '');
+        case 'guardianId': return useMask ? maskIdNumber(rec.guardianId) : (rec.guardianId || '');
+        case 'phone': return useMask ? maskPhone(rec.phone) : (rec.phone || '');
+        case 'meal': return rec.meal === '素' ? '素食' : '葷食';
+        case 'd1CheckedIn': return rec.d1CheckedIn ? `已報到 (${rec.d1CheckInTime})` : '未報到';
+        case 'd1MealPicked': return rec.d1MealPicked ? `已領餐 (${rec.d1MealTime})` : '未領餐';
+        case 'd2CheckedIn': return rec.d2CheckedIn ? `已報到 (${rec.d2CheckInTime})` : '未報到';
+        case 'd2MealPicked': return rec.d2MealPicked ? `已領餐 (${rec.d2MealTime})` : '未領餐';
+        case 'failReason': return rec.failReason || '';
+        default: return '';
       }
-      if (key === 'meal') return rec.meal === '素' ? '素食' : '葷食';
-      if (key === 'd1CheckedIn') return rec.d1CheckedIn ? `已報到(${rec.d1CheckInTime || ''})` : '未報到';
-      if (key === 'd1MealPicked') return rec.d1MealPicked ? `已領餐(${rec.d1MealTime || ''})` : '未領餐';
-      if (key === 'd2CheckedIn') return rec.d2CheckedIn ? `已報到(${rec.d2CheckInTime || ''})` : '未報到';
-      if (key === 'd2MealPicked') return rec.d2MealPicked ? `已領餐(${rec.d2MealTime || ''})` : '未領餐';
-
-      const val = rec[key] ?? '';
-      if (!masked) return val;
-      if (key === 'guardianName') return maskName(val);
-      if (key === 'phone') return maskPhone(val);
-      if (key === 'studentId' || key === 'guardianId') return maskIdNumber(val);
-      if (key === 'studentDob' || key === 'guardianDob') return maskDob(val);
-      return val;
     }
 
     function openAdminDownloadModal() {
-      renderAdminDownloadFieldsUI();
-      setAdminDownloadMode(appState.adminDownloadConfig.mode);
-      setAdminDownloadMask(appState.adminDownloadConfig.mask);
+      renderAdminDownloadModalUI();
       const modal = document.getElementById('admin-download-options-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -5377,26 +5543,12 @@
 
     function setAdminDownloadMode(mode) {
       appState.adminDownloadConfig.mode = mode;
-      ['one_click', 'by_school'].forEach(m => {
-        const card = document.getElementById(`dl-mode-card-${m}`);
-        const radio = card?.querySelector('input[type="radio"]');
-        if (radio) radio.checked = m === mode;
-        if (card) card.className = m === mode
-          ? 'cursor-pointer rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 p-4 transition flex items-start gap-3'
-          : 'cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-slate-300 p-4 transition flex items-start gap-3';
-      });
+      renderAdminDownloadModalUI();
     }
 
     function setAdminDownloadMask(mask) {
       appState.adminDownloadConfig.mask = mask;
-      ['yes', 'no'].forEach(m => {
-        const card = document.getElementById(`dl-mask-card-${m}`);
-        const radio = card?.querySelector('input[type="radio"]');
-        if (radio) radio.checked = m === mask;
-        if (card) card.className = m === mask
-          ? 'cursor-pointer rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 p-4 transition flex items-start gap-3'
-          : 'cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-slate-300 p-4 transition flex items-start gap-3';
-      });
+      renderAdminDownloadModalUI();
     }
 
     function toggleAdminDownloadField(key) {
@@ -5404,45 +5556,58 @@
       const idx = arr.indexOf(key);
       if (idx >= 0) arr.splice(idx, 1);
       else arr.push(key);
-      renderAdminDownloadFieldsUI();
+      renderAdminDownloadModalUI();
     }
 
     function selectAllAdminDownloadFields() {
       appState.adminDownloadConfig.selectedFields = ADMIN_DOWNLOAD_FIELDS.map(f => f.key);
-      renderAdminDownloadFieldsUI();
+      renderAdminDownloadModalUI();
     }
 
     function clearAdminDownloadFields() {
       appState.adminDownloadConfig.selectedFields = [];
-      renderAdminDownloadFieldsUI();
+      renderAdminDownloadModalUI();
     }
 
-    function renderAdminDownloadFieldsUI() {
-      const selected = appState.adminDownloadConfig.selectedFields;
+    function renderAdminDownloadModalUI() {
+      const cfg = appState.adminDownloadConfig;
+      ['one_click', 'by_school'].forEach(m => {
+        const card = document.getElementById(`dl-mode-card-${m}`);
+        const radio = card?.querySelector('input[type="radio"]');
+        const active = cfg.mode === m;
+        if (radio) radio.checked = active;
+        if (card) card.className = `cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3 ${active ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 hover:border-slate-300'}`;
+      });
+      ['yes', 'no'].forEach(m => {
+        const card = document.getElementById(`dl-mask-card-${m}`);
+        const radio = card?.querySelector('input[type="radio"]');
+        const active = cfg.mask === m;
+        if (radio) radio.checked = active;
+        if (card) card.className = `cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3 ${active ? 'border-emerald-600 bg-emerald-50/50' : 'border-slate-200 hover:border-slate-300'}`;
+      });
+
       const grid = document.getElementById('admin-dl-fields-grid');
       if (grid) {
         grid.innerHTML = ADMIN_DOWNLOAD_FIELDS.map(f => {
-          const orderIdx = selected.indexOf(f.key);
-          const active = orderIdx >= 0;
+          const orderIdx = cfg.selectedFields.indexOf(f.key);
+          const selected = orderIdx >= 0;
           return `
-            <button type="button" onclick="toggleAdminDownloadField('${f.key}')" class="px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'}">
+            <button type="button" onclick="toggleAdminDownloadField('${f.key}')" class="px-3.5 py-2.5 rounded-xl border text-xs font-bold text-left flex items-center justify-between transition ${selected ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
               <span>${escapeHtml(f.label)}</span>
-              ${active ? `<span class="w-5 h-5 rounded-full bg-white text-indigo-700 text-[11px] flex items-center justify-center font-black">${orderIdx + 1}</span>` : ''}
+              ${selected ? `<span class="w-5 h-5 rounded-full bg-white text-indigo-700 text-[11px] flex items-center justify-center font-black">${orderIdx + 1}</span>` : ''}
             </button>
           `;
         }).join('');
       }
+
       const preview = document.getElementById('admin-dl-order-preview');
       if (preview) {
-        const baseTags = [
-          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">序號（固定）</span>',
-          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">學生姓名（固定）</span>'
-        ];
-        const dynTags = selected.map(k => {
-          const meta = ADMIN_DOWNLOAD_FIELDS.find(f => f.key === k);
-          return `<button type="button" onclick="toggleAdminDownloadField('${k}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-rose-100 text-indigo-800 hover:text-rose-700 font-bold transition">${escapeHtml(meta?.label || k)} ✕</button>`;
+        const baseTags = ['<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">序號</span>', '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">學生姓名</span>'];
+        const extraTags = cfg.selectedFields.map(k => {
+          const label = ADMIN_DOWNLOAD_FIELDS.find(f => f.key === k)?.label || k;
+          return `<button type="button" onclick="toggleAdminDownloadField('${k}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold hover:bg-rose-100 hover:text-rose-800 transition">${escapeHtml(label)} ✕</button>`;
         });
-        preview.innerHTML = [...baseTags, ...dynTags].join('');
+        preview.innerHTML = [...baseTags, ...extraTags].join('<span class="text-slate-400">→</span>');
       }
     }
 
@@ -5451,9 +5616,9 @@
       const cfg = appState.adminDownloadConfig;
       const fieldLabels = ['序號', '學生姓名', ...cfg.selectedFields.map(k => ADMIN_DOWNLOAD_FIELDS.find(f => f.key === k)?.label || k)];
       document.getElementById('admin-dl-confirm-summary').innerHTML = `
-        <div><strong>下載方式：</strong>${cfg.mode === 'by_school' ? '選項 2「分類下載（按校建立獨立分頁）」' : '選項 1「一鍵下載（全體總表）」'}</div>
-        <div><strong>資料遮罩：</strong>${cfg.mask === 'yes' ? '啟用個資部分遮罩保護' : '完整原始資料（不遮罩）'}</div>
-        <div><strong>匯出欄位順序：</strong>${escapeHtml(fieldLabels.join(' → '))}</div>
+        <div><strong>1. 下載方式：</strong>${cfg.mode === 'one_click' ? '一鍵下載（全體總表）' : '分類下載（按校建立獨立分頁）'}</div>
+        <div><strong>2. 匯出欄位順序：</strong>${escapeHtml(fieldLabels.join(' → '))}</div>
+        <div><strong>3. 資料保護遮罩：</strong>${cfg.mask === 'yes' ? '✅ 啟用部分遮罩保護' : '完整原始資料'}</div>
       `;
       const modal = document.getElementById('admin-download-confirm-modal');
       modal.classList.remove('hidden');
@@ -5473,46 +5638,46 @@
 
     function executeAdminCustomDownload() {
       if (typeof XLSX === 'undefined') {
-        showToast('⚠️ Excel 匯出元件尚未載入完成', 'warning');
+        showToast('⚠️ Excel 元件尚未載入完成', 'warning');
         return;
       }
       const cfg = appState.adminDownloadConfig;
-      const masked = cfg.mask === 'yes';
+      const useMask = cfg.mask === 'yes';
       const sorted = sortRecordsForRoster(appState.records);
-      const wb = XLSX.utils.book_new();
-
       const buildRows = (list) => list.map((r, idx) => {
         const rowObj = {
           '序號': idx + 1,
-          '學生姓名': masked ? maskName(r.studentName) : r.studentName
+          '學生姓名': useMask ? maskName(r.studentName) : r.studentName
         };
         cfg.selectedFields.forEach(k => {
           const label = ADMIN_DOWNLOAD_FIELDS.find(f => f.key === k)?.label || k;
-          rowObj[label] = formatExportFieldValue(r, k, masked);
+          rowObj[label] = formatExportFieldValue(r, k, useMask);
         });
         return rowObj;
       });
 
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buildRows(sorted)), '全體報名總表');
-      if (cfg.mode === 'by_school') {
+      const wb = XLSX.utils.book_new();
+      if (cfg.mode === 'one_click') {
+        const ws = XLSX.utils.json_to_sheet(buildRows(sorted));
+        XLSX.utils.book_append_sheet(wb, ws, '全體報名總表');
+      } else {
+        const wsAll = XLSX.utils.json_to_sheet(buildRows(sorted));
+        XLSX.utils.book_append_sheet(wb, wsAll, '全體總表');
         const schools = [...new Set(sorted.map(r => r.schoolName || '未填學校'))];
         schools.forEach(sc => {
-          const sub = sorted.filter(r => (r.schoolName || '未填學校') === sc);
-          const safeSheetName = sc.replace(/[\\/?*\[\]:]/g, '').slice(0, 28) || '學校名單';
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buildRows(sub)), safeSheetName);
+          const scRows = sorted.filter(r => (r.schoolName || '未填學校') === sc);
+          const safeSheetName = sc.replace(/[\\/?*\[\]:]/g, '').slice(0, 30) || '學校';
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buildRows(scRows)), safeSheetName);
         });
       }
-
-      XLSX.writeFile(wb, `臺師大USR科學營_全體報名清冊_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `臺師大USR自然科學實驗營_報名清冊_${new Date().toISOString().slice(0, 10)}.xlsx`);
       closeAdminDownloadConfirmModal();
-      showToast('✅ Excel 清冊已成功下載！', 'success');
+      showToast('✅ Excel 清冊已產生並開始下載！', 'success');
     }
 
+    // 各校查詢專區下載設定
     function openSchoolDownloadModal() {
-      const code = appState.lastQueriedSchoolCode;
-      document.getElementById('school-dl-modal-school-label').textContent = `學校代碼 ${code} 清冊匯出設定`;
-      renderSchoolDownloadFieldsUI();
-      setSchoolDownloadMask(appState.schoolDownloadConfig.mask);
+      renderSchoolDownloadModalUI();
       const modal = document.getElementById('school-download-options-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -5526,14 +5691,7 @@
 
     function setSchoolDownloadMask(mask) {
       appState.schoolDownloadConfig.mask = mask;
-      ['yes', 'no'].forEach(m => {
-        const card = document.getElementById(`school-dl-mask-card-${m}`);
-        const radio = card?.querySelector('input[type="radio"]');
-        if (radio) radio.checked = m === mask;
-        if (card) card.className = m === mask
-          ? 'cursor-pointer rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 p-4 transition flex items-start gap-3'
-          : 'cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-slate-300 p-4 transition flex items-start gap-3';
-      });
+      renderSchoolDownloadModalUI();
     }
 
     function toggleSchoolDownloadField(key) {
@@ -5541,46 +5699,55 @@
       const idx = arr.indexOf(key);
       if (idx >= 0) arr.splice(idx, 1);
       else arr.push(key);
-      renderSchoolDownloadFieldsUI();
+      renderSchoolDownloadModalUI();
     }
 
     function selectAllSchoolDownloadFields() {
       appState.schoolDownloadConfig.selectedFields = SCHOOL_DOWNLOAD_FIELDS.map(f => f.key);
-      renderSchoolDownloadFieldsUI();
+      renderSchoolDownloadModalUI();
     }
 
     function clearSchoolDownloadFields() {
       appState.schoolDownloadConfig.selectedFields = [];
-      renderSchoolDownloadFieldsUI();
+      renderSchoolDownloadModalUI();
     }
 
-    function renderSchoolDownloadFieldsUI() {
-      const selected = appState.schoolDownloadConfig.selectedFields;
+    function renderSchoolDownloadModalUI() {
+      const cfg = appState.schoolDownloadConfig;
+      ['yes', 'no'].forEach(m => {
+        const card = document.getElementById(`school-dl-mask-card-${m}`);
+        const radio = card?.querySelector('input[type="radio"]');
+        const active = cfg.mask === m;
+        if (radio) radio.checked = active;
+        if (card) card.className = `cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3 ${active ? 'border-emerald-600 bg-emerald-50/50' : 'border-slate-200 hover:border-slate-300'}`;
+      });
+
       const grid = document.getElementById('school-dl-fields-grid');
       if (grid) {
         grid.innerHTML = SCHOOL_DOWNLOAD_FIELDS.map(f => {
-          const orderIdx = selected.indexOf(f.key);
-          const active = orderIdx >= 0;
+          const orderIdx = cfg.selectedFields.indexOf(f.key);
+          const selected = orderIdx >= 0;
           return `
-            <button type="button" onclick="toggleSchoolDownloadField('${f.key}')" class="px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'}">
+            <button type="button" onclick="toggleSchoolDownloadField('${f.key}')" class="px-3.5 py-2.5 rounded-xl border text-xs font-bold text-left flex items-center justify-between transition ${selected ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
               <span>${escapeHtml(f.label)}</span>
-              ${active ? `<span class="w-5 h-5 rounded-full bg-white text-indigo-700 text-[11px] flex items-center justify-center font-black">${orderIdx + 1}</span>` : ''}
+              ${selected ? `<span class="w-5 h-5 rounded-full bg-white text-indigo-700 text-[11px] flex items-center justify-center font-black">${orderIdx + 1}</span>` : ''}
             </button>
           `;
         }).join('');
       }
+
       const preview = document.getElementById('school-dl-order-preview');
       if (preview) {
         const baseTags = [
-          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">序號（固定）</span>',
-          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">學生年級（固定）</span>',
-          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">學生姓名（固定）</span>'
+          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">序號</span>',
+          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">學生年級</span>',
+          '<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold">學生姓名</span>'
         ];
-        const dynTags = selected.map(k => {
-          const meta = SCHOOL_DOWNLOAD_FIELDS.find(f => f.key === k);
-          return `<button type="button" onclick="toggleSchoolDownloadField('${k}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-rose-100 text-indigo-800 hover:text-rose-700 font-bold transition">${escapeHtml(meta?.label || k)} ✕</button>`;
+        const extraTags = cfg.selectedFields.map(k => {
+          const label = SCHOOL_DOWNLOAD_FIELDS.find(f => f.key === k)?.label || k;
+          return `<button type="button" onclick="toggleSchoolDownloadField('${k}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold hover:bg-rose-100 hover:text-rose-800 transition">${escapeHtml(label)} ✕</button>`;
         });
-        preview.innerHTML = [...baseTags, ...dynTags].join('');
+        preview.innerHTML = [...baseTags, ...extraTags].join('<span class="text-slate-400">→</span>');
       }
     }
 
@@ -5589,9 +5756,8 @@
       const cfg = appState.schoolDownloadConfig;
       const fieldLabels = ['序號', '學生年級', '學生姓名', ...cfg.selectedFields.map(k => SCHOOL_DOWNLOAD_FIELDS.find(f => f.key === k)?.label || k)];
       document.getElementById('school-dl-confirm-summary').innerHTML = `
-        <div><strong>學校代碼：</strong>${escapeHtml(appState.lastQueriedSchoolCode)}</div>
-        <div><strong>資料遮罩：</strong>${cfg.mask === 'yes' ? '啟用個資部分遮罩保護' : '完整原始資料（不遮罩）'}</div>
-        <div><strong>匯出欄位順序：</strong>${escapeHtml(fieldLabels.join(' → '))}</div>
+        <div><strong>1. 匯出欄位順序：</strong>${escapeHtml(fieldLabels.join(' → '))}</div>
+        <div><strong>2. 資料保護遮罩：</strong>${cfg.mask === 'yes' ? '✅ 啟用部分遮罩保護' : '完整原始資料'}</div>
       `;
       const modal = document.getElementById('school-download-confirm-modal');
       modal.classList.remove('hidden');
@@ -5611,121 +5777,187 @@
 
     function executeSchoolCustomDownload() {
       if (typeof XLSX === 'undefined') {
-        showToast('⚠️ Excel 匯出元件尚未載入完成', 'warning');
+        showToast('⚠️ Excel 元件尚未載入完成', 'warning');
         return;
       }
       const code = appState.lastQueriedSchoolCode;
+      const list = sortRecordsForRoster(
+        appState.records.filter(r => r.schoolCode === code || r.rawSchoolClassSeat.includes(code))
+      );
       const cfg = appState.schoolDownloadConfig;
-      const masked = cfg.mask === 'yes';
-      const list = sortRecordsForRoster(appState.records.filter(r => r.schoolCode === code || r.rawSchoolClassSeat.includes(code)));
+      const useMask = cfg.mask === 'yes';
+
       const rows = list.map((r, idx) => {
         const rowObj = {
           '序號': idx + 1,
-          '學生年級': r.gradeLevel,
-          '學生姓名': masked ? maskName(r.studentName) : r.studentName
+          '學生年級': r.gradeLevel || '',
+          '學生姓名': useMask ? maskName(r.studentName) : r.studentName
         };
         cfg.selectedFields.forEach(k => {
           const label = SCHOOL_DOWNLOAD_FIELDS.find(f => f.key === k)?.label || k;
-          rowObj[label] = formatExportFieldValue(r, k, masked);
+          rowObj[label] = formatExportFieldValue(r, k, useMask);
         });
         return rowObj;
       });
+
+      const schoolName = list[0]?.schoolName || code;
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '貴校報名清冊');
-      XLSX.writeFile(wb, `臺師大USR科學營_${list[0]?.schoolName || code}_報名清冊.xlsx`);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), schoolName.slice(0, 30));
+      XLSX.writeFile(wb, `${schoolName}_自然科學實驗營報名清冊.xlsx`);
       closeSchoolDownloadConfirmModal();
-      showToast('✅ 貴校報名清冊已成功下載！', 'success');
+      showToast(`✅ 「${schoolName}」清冊已開始下載！`, 'success');
     }
 
     // =========================================================================
-    // 11. 系統初始化
+    // 11. 內建最新 Google Apps Script（Code.gs）範本與系統啟動初始化
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedUrl = localStorage.getItem('ntnu_usr_apps_script_url');
-      if (savedUrl) appState.appsScriptUrl = savedUrl;
+    const CODE_GS_TEMPLATE = `function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) || 'ping';
+  if (action === 'ping') {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, msg: 'connected' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var payload = JSON.parse(e.postData.contents || '{}');
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var targetGid = String(payload.gid || '101988920');
+    var sheet = ss.getSheets().filter(function(s) {
+      return String(s.getSheetId()) === targetGid;
+    })[0] || ss.getActiveSheet();
+
+    var data = sheet.getDataRange().getValues();
+    if (!data || data.length < 2) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Empty sheet' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var headers = data[0].map(function(h) { return String(h || '').replace(/\\s+/g, ''); });
+    var findCol = function(keywords, excludes) {
+      excludes = excludes || [];
+      for (var c = 0; c < headers.length; c++) {
+        var h = headers[c];
+        if (!h) continue;
+        var bad = excludes.some(function(ex) { return h.indexOf(ex) !== -1; });
+        if (bad) continue;
+        if (keywords.some(function(k) { return h.indexOf(k) !== -1; })) return c + 1;
+      }
+      return -1;
+    };
+
+    var colStatus = findCol(['報名狀態', '狀態', '審核']);
+    var colStudentName = findCol(['學生姓名', '學員姓名', '姓名'], ['家長', '監護人']);
+    var colStudentId = findCol(['學生身分證', '學生身份證']);
+    var colStudentDob = findCol(['學生生日', '出生年月日']);
+    var colGuardianName = findCol(['監護人姓名', '家長姓名']);
+    var colGuardianId = findCol(['監護人身分證', '家長身份證']);
+    var colGuardianDob = findCol(['監護人生日', '家長生日']);
+    var colPhone = findCol(['手機', '聯絡電話', '電話']);
+    var colSchool = findCol(['就讀學校', '學校', '班級']);
+    var colGrade = findCol(['年級']);
+    var colClass = findCol(['班級']);
+    var colSeat = findCol(['座號']);
+    var colMeal = findCol(['用餐', '餐別', '餐食', '午餐']);
+    var colReason = findCol(['原因', '備註']);
+    var colD1Ci = findCol(['12/25報到', '第一天報到']);
+    var colD1Meal = findCol(['12/25領餐', '第一天領餐']);
+    var colD2Ci = findCol(['12/26報到', '第二天報到']);
+    var colD2Meal = findCol(['12/26領餐', '第二天領餐']);
+
+    var targetRow = Number(payload.sheetRow || 0);
+    var nameIdx = (colStudentName > 0 ? colStudentName : 4) - 1;
+    if (targetRow < 2 || targetRow > data.length || String(data[targetRow - 1][nameIdx]).trim() !== String(payload.studentName || '').trim()) {
+      targetRow = -1;
+      for (var r = 1; r < data.length; r++) {
+        if (String(data[r][nameIdx]).trim() === String(payload.studentName || '').trim()) {
+          targetRow = r + 1;
+          break;
+        }
+      }
+    }
+
+    if (targetRow < 2) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Student row not found' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var u = payload.updates || {};
+    var nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'HH:mm');
+
+    if (u.regStatus !== undefined && colStatus > 0) sheet.getRange(targetRow, colStatus).setValue(u.regStatus);
+    if (u.failReason !== undefined && colReason > 0) sheet.getRange(targetRow, colReason).setValue(u.failReason);
+    if (u.studentName !== undefined && colStudentName > 0) sheet.getRange(targetRow, colStudentName).setValue(u.studentName);
+    if (u.studentId !== undefined && colStudentId > 0) sheet.getRange(targetRow, colStudentId).setValue(u.studentId);
+    if (u.studentDob !== undefined && colStudentDob > 0) sheet.getRange(targetRow, colStudentDob).setValue(u.studentDob);
+    if (u.guardianName !== undefined && colGuardianName > 0) sheet.getRange(targetRow, colGuardianName).setValue(u.guardianName);
+    if (u.guardianId !== undefined && colGuardianId > 0) sheet.getRange(targetRow, colGuardianId).setValue(u.guardianId);
+    if (u.guardianDob !== undefined && colGuardianDob > 0) sheet.getRange(targetRow, colGuardianDob).setValue(u.guardianDob);
+    if (u.phone !== undefined && colPhone > 0) sheet.getRange(targetRow, colPhone).setValue(u.phone);
+    if (u.meal !== undefined && colMeal > 0) sheet.getRange(targetRow, colMeal).setValue(u.meal);
+
+    if (u.schoolName !== undefined || u.gradeLevel !== undefined || u.classDisplay !== undefined || u.seatDisplay !== undefined) {
+      if (colGrade > 0 && colGrade !== colSchool && u.gradeLevel !== undefined) sheet.getRange(targetRow, colGrade).setValue(u.gradeLevel);
+      if (colClass > 0 && colClass !== colSchool && u.classDisplay !== undefined) sheet.getRange(targetRow, colClass).setValue(u.classDisplay);
+      if (colSeat > 0 && u.seatDisplay !== undefined) sheet.getRange(targetRow, colSeat).setValue(u.seatDisplay);
+      if (colSchool > 0) {
+        if (colGrade === colSchool || colClass === colSchool || colSeat <= 0) {
+          var combined = [u.schoolName || '', u.gradeLevel || '', u.classDisplay || '', u.seatDisplay ? (u.seatDisplay + '號') : ''].filter(Boolean).join('/');
+          sheet.getRange(targetRow, colSchool).setValue(combined);
+        } else if (u.schoolName !== undefined) {
+          sheet.getRange(targetRow, colSchool).setValue(u.schoolName);
+        }
+      }
+    }
+
+    if (u.d1CheckedIn !== undefined && colD1Ci > 0) sheet.getRange(targetRow, colD1Ci).setValue(u.d1CheckedIn ? ('已報到 ' + nowStr) : '');
+    if (u.d1MealPicked !== undefined && colD1Meal > 0) sheet.getRange(targetRow, colD1Meal).setValue(u.d1MealPicked ? ('已領餐 ' + nowStr) : '');
+    if (u.d2CheckedIn !== undefined && colD2Ci > 0) sheet.getRange(targetRow, colD2Ci).setValue(u.d2CheckedIn ? ('已報到 ' + nowStr) : '');
+    if (u.d2MealPicked !== undefined && colD2Meal > 0) sheet.getRange(targetRow, colD2Meal).setValue(u.d2MealPicked ? ('已領餐 ' + nowStr) : '');
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, row: targetRow }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedUrl = localStorage.getItem('ntnu_usr_apps_script_url_v1');
+        if (savedUrl) appState.appsScriptUrl = savedUrl;
+      } catch (e) {}
+
+      const codeBox = document.getElementById('apps-script-code-box');
+      if (codeBox) codeBox.textContent = CODE_GS_TEMPLATE;
 
       loadSavedGithubScheduleConfig();
       loadSavedGroupSchedules();
       loadSavedCustomRosterMapping();
 
-      const codeBox = document.getElementById('apps-script-code-box');
-      if (codeBox) {
-        codeBox.textContent = `function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-  try {
-    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
-    var data = JSON.parse(raw);
-    var ss = SpreadsheetApp.openById('${GOOGLE_SHEET_ID}');
-    var sheet = ss.getSheets().filter(function(s){ return String(s.getSheetId()) === '${GOOGLE_SHEET_GID}'; })[0] || ss.getActiveSheet();
-    var lastRow = sheet.getLastRow();
-    var lastCol = sheet.getLastColumn();
-    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
-    var row = Number(data.sheetRow);
-
-    // 若列號未對齊或有提供學生姓名，自動二次比對確認正確資料列
-    var nameColIdx = -1;
-    for (var c = 0; c < headers.length; c++) {
-      var hName = String(headers[c]).replace(/\\s+/g, '');
-      if ((hName.indexOf('學生姓名') !== -1 || hName === '姓名') && hName.indexOf('家長') === -1 && hName.indexOf('監護人') === -1) {
-        nameColIdx = c + 1;
-        break;
-      }
-    }
-    if (nameColIdx === -1) nameColIdx = 4; // 預設 D 欄
-
-    if (data.studentName && lastRow >= 2) {
-      var rowValid = (row >= 2 && row <= lastRow && String(sheet.getRange(row, nameColIdx).getValue()).trim() === String(data.studentName).trim());
-      if (!rowValid) {
-        var allNames = sheet.getRange(2, nameColIdx, lastRow - 1, 1).getValues();
-        for (var r = 0; r < allNames.length; r++) {
-          if (String(allNames[r][0]).trim() === String(data.studentName).trim()) {
-            row = r + 2;
-            break;
-          }
-        }
-      }
-    }
-
-    var updates = data.updates || {};
-    function setByHeader(keywords, val, fallbackCol) {
-      for (var i = 0; i < headers.length; i++) {
-        var h = String(headers[i]).replace(/\\s+/g, '');
-        if (keywords.some(function(k){ return h.indexOf(k) !== -1; })) {
-          sheet.getRange(row, i + 1).setValue(val);
-          return true;
-        }
-      }
-      if (fallbackCol && fallbackCol <= lastCol) {
-        sheet.getRange(row, fallbackCol).setValue(val);
-        return true;
-      }
-      return false;
-    }
-
-    if (updates.regStatus !== undefined) setByHeader(['報名狀態', '審核狀態', '狀態'], updates.regStatus, 2);
-    if (updates.failReason !== undefined) setByHeader(['原因', '備註', '說明'], updates.failReason, 13);
-    if (updates.studentName !== undefined) setByHeader(['學生姓名', '學員姓名', '姓名'], updates.studentName, 4);
-    if (updates.studentDob !== undefined) setByHeader(['學生生日', '出生年月日'], updates.studentDob, 6);
-    if (updates.studentId !== undefined) setByHeader(['學生身分證', '學生身份證'], updates.studentId, 5);
-    if (updates.guardianName !== undefined) setByHeader(['監護人姓名', '家長姓名'], updates.guardianName, 7);
-    if (updates.guardianDob !== undefined) setByHeader(['監護人生日', '家長生日'], updates.guardianDob, 9);
-    if (updates.guardianId !== undefined) setByHeader(['監護人身分證', '家長身份證'], updates.guardianId, 8);
-    if (updates.phone !== undefined) setByHeader(['手機', '聯絡電話', '電話'], updates.phone, 10);
-    if (updates.meal !== undefined) setByHeader(['用餐', '餐別', '餐食'], updates.meal, 12);
-    if (updates.d1CheckedIn !== undefined) setByHeader(['12/25報到', '第一天報到'], updates.d1CheckedIn ? '已報到' : '', null);
-    if (updates.d1MealPicked !== undefined) setByHeader(['12/25領餐', '第一天領餐'], updates.d1MealPicked ? '已領餐' : '', null);
-    if (updates.d2CheckedIn !== undefined) setByHeader(['12/26報到', '第二天報到'], updates.d2CheckedIn ? '已報到' : '', null);
-    if (updates.d2MealPicked !== undefined) setByHeader(['12/26領餐', '第二天領餐'], updates.d2MealPicked ? '已領餐' : '', null);
-
-    SpreadsheetApp.flush();
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, row: row })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}`;
+      const posterUpload = document.getElementById('poster-upload');
+      if (posterUpload) {
+        posterUpload.addEventListener('change', (e) => {
+          const file = e.target?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = document.getElementById('uploaded-poster-img');
+            if (img) img.src = ev.target.result;
+            document.getElementById('svg-poster-stage')?.classList.add('hidden');
+            document.getElementById('uploaded-poster-wrapper')?.classList.remove('hidden');
+            document.getElementById('reset-poster-btn')?.classList.remove('hidden');
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       const params = new URLSearchParams(window.location.search);
@@ -5734,7 +5966,6 @@
         switchMainTab(initTab);
       }
 
-      window.fetchGithubRosterFolderImages(window.GROUP_ROSTER_GITHUB_FOLDER_URL);
       syncFromGoogleSheet();
     });
   </script>
