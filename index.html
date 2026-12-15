@@ -1187,7 +1187,7 @@
           🔐
         </div>
         <h3 class="text-lg font-bold text-slate-900">帶班老師專區已鎖定</h3>
-        <p class="text-xs text-slate-500 mt-1">請輸入各組帶班老師或機動組人員專用密碼，系統將自動開啟對應之專屬面板。</p>
+        <p class="text-xs text-slate-500 mt-1">請輸入各組帶班老師（A組～H組）或機動組專用密碼，系統將自動開啟對應之專屬面板。</p>
         <form onsubmit="unlockTeacherZone(event)" class="mt-5 space-y-3 text-left">
           <div class="relative">
             <input id="teacher-pwd-input" type="password" required placeholder="請輸入專用驗證密碼" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
@@ -1195,7 +1195,7 @@
               👁️
             </button>
           </div>
-          <p id="teacher-pwd-error" class="text-xs text-rose-600 font-medium hidden">密碼錯誤，請重新輸入。</p>
+          <p id="teacher-pwd-error" class="text-xs text-rose-600 font-medium hidden">密碼錯誤，請確認未開啓全形或輸入多餘空白後重試。</p>
           <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition">
             驗證進入帶班老師專區
           </button>
@@ -1255,7 +1255,7 @@
                 <div id="teacher-sidebar-group-title" class="text-base font-black tracking-wide mt-0.5">A組 專屬面板</div>
               </div>
 
-              <nav class="grid grid-cols-3 lg:grid-cols-1 gap-2 pt-1" aria-label="帶班老師側面板選單">
+              <nav class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2 pt-1" aria-label="帶班老師側面板選單">
                 <button
                   id="teacher-nav-schedule"
                   type="button"
@@ -1264,6 +1264,15 @@
                 >
                   <span class="text-base">📅</span>
                   <span>課表</span>
+                </button>
+                <button
+                  id="teacher-nav-checkinmeal"
+                  type="button"
+                  onclick="switchTeacherSideTab('checkinmeal')"
+                  class="w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200"
+                >
+                  <span class="text-base">🍱</span>
+                  <span>報到領餐系統</span>
                 </button>
                 <button
                   id="teacher-nav-roster"
@@ -1304,7 +1313,61 @@
                 <div id="teacher-schedule-body" class="mt-3 flex flex-col items-center justify-center rounded-xl bg-white border border-slate-200 p-3 min-h-[220px]"></div>
               </div>
 
-              <!-- 功能視圖 2：該組8時段獨立點名系統 -->
+              <!-- 功能視圖 2：報到領餐系統（連動系統即時學員報到與領餐情形） -->
+              <div id="teacher-view-checkinmeal" class="hidden space-y-4">
+                <div class="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 sm:p-5 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-blue-200/70">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 id="teacher-cm-title" class="text-base font-extrabold text-slate-900">A組 學員報到與領餐即時情形</h3>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-extrabold">
+                          <span>🔄</span>
+                          <span>即時連動 Google Sheet 與服務台系統</span>
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1">即時同步顯示全系統學員於 12/25 與 12/26 兩日之現場報到狀態、報到時間、餐別及領餐核銷情形。</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select id="teacher-cm-scope" onchange="renderTeacherZone()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="GROUP">僅顯示本組學員</option>
+                        <option value="ALL">檢視全體錄取學員</option>
+                      </select>
+                      <select id="teacher-cm-filter" onchange="renderTeacherZone()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">全部狀態</option>
+                        <option value="DAY_ARRIVED">當日已報到</option>
+                        <option value="DAY_UNARRIVED">當日未報到</option>
+                        <option value="DAY_MEAL_PICKED">當日已領餐</option>
+                        <option value="DAY_MEAL_UNPICKED">當日已報到未領餐</option>
+                      </select>
+                      <input id="teacher-cm-search" type="text" oninput="renderTeacherZone()" placeholder="搜尋姓名或學校..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-blue-500 w-36 sm:w-44" />
+                    </div>
+                  </div>
+
+                  <!-- 即時統計 KPI 卡片 -->
+                  <div id="teacher-cm-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                  <!-- 報到與領餐明細表 -->
+                  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                      <thead class="bg-slate-50 text-slate-700 font-bold whitespace-nowrap">
+                        <tr>
+                          <th class="px-3.5 py-3 text-left">編號</th>
+                          <th class="px-3.5 py-3 text-left">組別</th>
+                          <th class="px-3.5 py-3 text-left">學生姓名</th>
+                          <th class="px-3.5 py-3 text-left">就讀學校／年級</th>
+                          <th class="px-3.5 py-3 text-left">餐別</th>
+                          <th class="px-3.5 py-3 text-left">12/25（五）報到與領餐</th>
+                          <th class="px-3.5 py-3 text-left">12/26（六）報到與領餐</th>
+                          <th class="px-3.5 py-3 text-left">家長電話</th>
+                        </tr>
+                      </thead>
+                      <tbody id="teacher-cm-tbody" class="divide-y divide-slate-100 bg-white whitespace-nowrap"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 功能視圖 3：該組8時段獨立點名系統 -->
               <div id="teacher-view-roster" class="hidden space-y-3">
                 <div id="teacher-leave-marquee-box" class="hidden rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 px-4 py-2.5 shadow-xs overflow-hidden">
                   <div class="flex items-center gap-3">
@@ -1337,8 +1400,14 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 課堂點名表（12/25 上午時段1）</h3>
-                    <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">已啟用「連動報到系統」：點名出席時將同步更新服務台報到狀態與 Google Sheet，同時記錄各時段課堂出席。</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 課堂點名表（12/25 上午時段1）</h3>
+                      <span id="teacher-checkin-sync-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300 text-[11px] font-extrabold">
+                        <span>📋</span>
+                        <span>獨立課堂點名（僅連動工作人後台）</span>
+                      </span>
+                    </div>
+                    <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">此點名系統供帶班老師於各上課時段掌握學員出席，僅連動至「工作人後台」，不影響服務台報到、領餐及報名狀態查詢。</p>
                   </div>
                   <div id="teacher-roster-stats" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
                 </div>
@@ -1348,8 +1417,8 @@
                     <thead class="bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">
                       <tr>
                         <th class="px-3.5 py-3 text-left">編號</th>
-                        <th class="px-3.5 py-3 text-center">本時段點名（連動報到）</th>
-                        <th class="px-3.5 py-3 text-center">當日總報到狀態</th>
+                        <th class="px-3.5 py-3 text-center">本時段課堂點名</th>
+                        <th class="px-3.5 py-3 text-center">當日服務台報到（唯讀參考）</th>
                         <th class="px-3.5 py-3 text-center">全2日出席(8時段)</th>
                         <th class="px-3.5 py-3 text-left">學校與年級</th>
                         <th class="px-3.5 py-3 text-left">學生姓名</th>
@@ -1582,8 +1651,9 @@
                     <th class="px-4 py-3 text-left">年級／班級</th>
                     <th class="px-4 py-3 text-left">學生姓名</th>
                     <th class="px-4 py-3 text-left">餐別/餐食選擇</th>
-                    <th class="px-4 py-3 text-left">報到狀態</th>
-                    <th class="px-4 py-3 text-right">現場點名操作</th>
+                    <th class="px-4 py-3 text-left">服務台報到狀態</th>
+                    <th class="px-4 py-3 text-center">帶班老師課堂點名（當日4時段）</th>
+                    <th class="px-4 py-3 text-right">現場報到操作</th>
                   </tr>
                 </thead>
                 <tbody id="staff-roster-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -1883,6 +1953,32 @@
               </div>
 
               <div id="apps-script-drawer" class="hidden p-6 space-y-5">
+                <!-- 新增：Google 試算表來源網址 / ID 設定 -->
+                <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="block text-xs font-extrabold text-indigo-950">📊 綁定讀取之 Google 試算表網址或試算表 ID（支援自動解析網址與 gid）</label>
+                    <span class="text-[11px] font-semibold text-indigo-700">⚠️ 試算表共用權限請務必設為「知道連結的任何人皆可檢視」</span>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="google-sheet-source-input" type="text" placeholder="請貼上 Google 試算表完整網址（https://docs.google.com/spreadsheets/d/...）或試算表 ID" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    <input id="google-sheet-gid-input" type="text" placeholder="工作表 GID（預設 101988920）" class="sm:w-44 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    <button type="button" onclick="saveGoogleSheetSourceConfig()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0">
+                      💾 套用試算表並讀取
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                    <span id="current-sheet-binding-info" class="font-mono">目前試算表 ID：18Q4rP313f0P1J-S2t0Q-X18d1X52m08Q324m1U-T92c ｜ GID：101988920</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <button type="button" onclick="diagnoseGoogleSheetConnection()" class="text-indigo-700 hover:underline font-bold">
+                        🩺 診斷試算表連線權限
+                      </button>
+                      <button type="button" onclick="loadFallbackDemoRecords()" class="text-amber-700 hover:underline font-bold">
+                        🧪 試算表尚未公開？點此載入測試資料體驗功能
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="space-y-2">
                   <label class="block text-xs font-bold text-slate-700">目前綁定之 Google Apps Script 網頁應用程式網址（/exec）</label>
                   <div class="flex flex-col sm:flex-row gap-2">
@@ -2713,23 +2809,39 @@
        主系統核心程式邏輯
        ===================================================================== -->
   <script>
-    const GOOGLE_SHEET_ID = '1t-a-G5V0nZ2yT9uR8W0fN3tG5V0nZ2yT9uR8W0fN3tG';
-    const GOOGLE_SHEET_GID = '101988920';
+    const DEFAULT_GOOGLE_SHEET_ID = '18Q4rP313f0P1J-S2t0Q-X18d1X52m08Q324m1U-T92c';
+    const DEFAULT_GOOGLE_SHEET_GID = '101988920';
+    let GOOGLE_SHEET_ID = DEFAULT_GOOGLE_SHEET_ID;
+    let GOOGLE_SHEET_GID = DEFAULT_GOOGLE_SHEET_GID;
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-usrsciencecamp202612-sync/exec';
-    const ADMIN_PASSWORD = '12251226';
-    const SHEET_OVERVIEW_PASSWORD = '2526';
 
-    const TEACHER_GROUP_PASSWORDS = {
-      'A2026': 'A', 'A2526': 'A', 'USR_A': 'A',
-      'B2026': 'B', 'B2526': 'B', 'USR_B': 'B',
-      'C2026': 'C', 'C2526': 'C', 'USR_C': 'C',
-      'D2026': 'D', 'D2526': 'D', 'USR_D': 'D',
-      'E2026': 'E', 'E2526': 'E', 'USR_E': 'E',
-      'F2026': 'F', 'F2526': 'F', 'USR_F': 'F',
-      'G2026': 'G', 'G2526': 'G', 'USR_G': 'G',
-      'H2026': 'H', 'H2526': 'H', 'USR_H': 'H',
-      'M2026': 'MOBILE', 'M2526': 'MOBILE', 'MOBILE2526': 'MOBILE'
-    };
+    // =========================================================================
+    // 【嚴格鎖定系統密碼設定】僅開放以下指定密碼，不開放其他任何密碼
+    // 1. 工作人員後台（第1道鎖）：2526W
+    // 2. 管理員權限（第2道鎖：資料總覽／分組設置／更換照片）：2526M
+    // 3. 帶班老師（A~H組）：2526A ~ 2526H；機動組：2526Z
+    // =========================================================================
+    const STAFF_PASSWORD = '2526W';
+    const MANAGER_PASSWORD = '2526M';
+
+    const TEACHER_GROUP_PASSWORDS = Object.freeze({
+      '2526A': 'A',
+      '2526B': 'B',
+      '2526C': 'C',
+      '2526D': 'D',
+      '2526E': 'E',
+      '2526F': 'F',
+      '2526G': 'G',
+      '2526H': 'H',
+      '2526Z': 'MOBILE'
+    });
+
+    function normalizePasswordInput(raw) {
+      return String(raw ?? '')
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .trim()
+        .toUpperCase();
+    }
 
     const MOBILE_TEAM_UPLOAD_FOLDERS = [
       {
@@ -3312,9 +3424,11 @@
       e.preventDefault();
       const inputEl = document.getElementById('teacher-pwd-input');
       const errEl = document.getElementById('teacher-pwd-error');
-      const rawVal = inputEl ? inputEl.value.trim() : '';
-      const normalizedVal = rawVal.toUpperCase();
-      const matchedRole = TEACHER_GROUP_PASSWORDS[normalizedVal];
+      const normalizedVal = normalizePasswordInput(inputEl ? inputEl.value : '');
+
+      const matchedRole = Object.prototype.hasOwnProperty.call(TEACHER_GROUP_PASSWORDS, normalizedVal)
+        ? TEACHER_GROUP_PASSWORDS[normalizedVal]
+        : '';
 
       if (matchedRole) {
         appState.teacherUnlocked = true;
@@ -3329,7 +3443,7 @@
         resetTeacherPageState();
         switchTeacherSideTab('schedule');
         renderTeacherZone();
-        const roleLabel = matchedRole === 'MOBILE' ? '機動組' : `${matchedRole}組`;
+        const roleLabel = matchedRole === 'MOBILE' ? '機動組／全組檢視' : `${matchedRole}組`;
         showToast(`🔓 已解鎖「${roleLabel}」專用工作台`, 'success');
       } else {
         errEl?.classList.remove('hidden');
@@ -3366,7 +3480,7 @@
 
     function switchTeacherSideTab(sideTab) {
       appState.teacherSideTab = sideTab;
-      const tabs = ['schedule', 'roster', 'upload'];
+      const tabs = ['schedule', 'checkinmeal', 'roster', 'upload'];
       tabs.forEach(t => {
         const isActive = t === sideTab;
         document.getElementById(`teacher-view-${t}`)?.classList.toggle('hidden', !isActive);
@@ -3386,47 +3500,18 @@
       const slot = appState.teacherSlot || 'am1';
       const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || slot;
       const dayShort = day === 'd1' ? '12/25' : '12/26';
-      const isD1 = day === 'd1';
-      const nowStr = getCurrentTimeHHMM();
 
       const current = getTeacherSlotRecord(rec, day, slot);
       const nextPresent = !(current && current.present);
       setTeacherSlotRecord(rec, day, slot, nextPresent);
       persistTeacherAttendance();
 
-      let syncedMainCheckIn = false;
-      if (nextPresent) {
-        if (isD1 && !rec.d1CheckedIn) {
-          rec.d1CheckedIn = true;
-          rec.d1CheckInTime = nowStr;
-          syncedMainCheckIn = true;
-          await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: true });
-        } else if (!isD1 && !rec.d2CheckedIn) {
-          rec.d2CheckedIn = true;
-          rec.d2CheckInTime = nowStr;
-          syncedMainCheckIn = true;
-          await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: true });
-        }
-      } else {
-        const anySlotPresentToday = TEACHER_SLOT_DEFS.some(sDef => Boolean(getTeacherSlotRecord(rec, day, sDef.key)?.present));
-        if (!anySlotPresentToday) {
-          if (isD1 && rec.d1CheckedIn) {
-            rec.d1CheckedIn = false;
-            rec.d1CheckInTime = '';
-            syncedMainCheckIn = true;
-            await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: false });
-          } else if (!isD1 && rec.d2CheckedIn) {
-            rec.d2CheckedIn = false;
-            rec.d2CheckInTime = '';
-            syncedMainCheckIn = true;
-            await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: false });
-          }
-        }
+      // 課堂點名僅連動工作人後台檢視，不更動服務台報到與報名狀態查詢資料
+      if (appState.adminUnlocked) {
+        renderStaffDashboard();
       }
-
-      refreshAllUIViews();
-      const syncNote = syncedMainCheckIn ? '（已同步更新報到系統）' : '';
-      showToast(`${nextPresent ? '✅ 已點名出席' : '↩️ 已取消點名'}（${dayShort} ${slotLabel}）：${rec.studentName}${syncNote}`, 'success');
+      renderTeacherZone();
+      showToast(`${nextPresent ? '✅ 已課堂點名' : '↩️ 已取消點名'}（${dayShort} ${slotLabel}）：${rec.studentName}`, 'success');
     }
 
     async function markAllTeacherSlotPresent() {
@@ -3435,8 +3520,6 @@
       const slot = appState.teacherSlot || 'am1';
       const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || slot;
       const dayShort = day === 'd1' ? '12/25' : '12/26';
-      const isD1 = day === 'd1';
-      const nowStr = getCurrentTimeHHMM();
 
       const groupMembers = appState.records.filter(r => {
         if (r.regStatus !== '成功') return false;
@@ -3445,28 +3528,17 @@
       });
       if (!groupMembers.length) return;
 
-      const needSyncRecords = [];
       groupMembers.forEach(r => {
         if (!getTeacherSlotRecord(r, day, slot)?.present) {
           setTeacherSlotRecord(r, day, slot, true);
         }
-        if (isD1 && !r.d1CheckedIn) {
-          r.d1CheckedIn = true;
-          r.d1CheckInTime = nowStr;
-          needSyncRecords.push(r);
-        } else if (!isD1 && !r.d2CheckedIn) {
-          r.d2CheckedIn = true;
-          r.d2CheckInTime = nowStr;
-          needSyncRecords.push(r);
-        }
       });
       persistTeacherAttendance();
-      refreshAllUIViews();
-
-      for (const r of needSyncRecords) {
-        await pushRowUpdatesToGoogleSheet(r, isD1 ? { d1CheckedIn: true } : { d2CheckedIn: true });
+      if (appState.adminUnlocked) {
+        renderStaffDashboard();
       }
-      showToast(`✅ 已將「${grp}組」於【${dayShort} ${slotLabel}】全數標記出席並連動報到系統！`, 'success');
+      renderTeacherZone();
+      showToast(`✅ 已將「${grp}組」於【${dayShort} ${slotLabel}】全數完成課堂點名！`, 'success');
     }
 
     async function clearTeacherSlotAttendance() {
@@ -3475,36 +3547,21 @@
       const slot = appState.teacherSlot || 'am1';
       const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || slot;
       const dayShort = day === 'd1' ? '12/25' : '12/26';
-      const isD1 = day === 'd1';
 
       const groupMembers = appState.records.filter(r => {
         if (r.regStatus !== '成功') return false;
         const gCode = r.groupCode || normalizeGroupCode(r.groupName);
         return gCode === grp;
       });
-      const needSyncRecords = [];
       groupMembers.forEach(r => {
         setTeacherSlotRecord(r, day, slot, false);
-        const anySlotPresentToday = TEACHER_SLOT_DEFS.some(sDef => Boolean(getTeacherSlotRecord(r, day, sDef.key)?.present));
-        if (!anySlotPresentToday) {
-          if (isD1 && r.d1CheckedIn) {
-            r.d1CheckedIn = false;
-            r.d1CheckInTime = '';
-            needSyncRecords.push(r);
-          } else if (!isD1 && r.d2CheckedIn) {
-            r.d2CheckedIn = false;
-            r.d2CheckInTime = '';
-            needSyncRecords.push(r);
-          }
-        }
       });
       persistTeacherAttendance();
-      refreshAllUIViews();
-
-      for (const r of needSyncRecords) {
-        await pushRowUpdatesToGoogleSheet(r, isD1 ? { d1CheckedIn: false } : { d2CheckedIn: false });
+      if (appState.adminUnlocked) {
+        renderStaffDashboard();
       }
-      showToast(`↺ 已重設「${grp}組」於【${dayShort} ${slotLabel}】的點名紀錄並同步報到狀態`, 'info');
+      renderTeacherZone();
+      showToast(`↺ 已重設「${grp}組」於【${dayShort} ${slotLabel}】的課堂點名紀錄`, 'info');
     }
 
     function renderTeacherZone() {
@@ -3603,6 +3660,7 @@
 
       const presentCount = groupMembers.filter(r => Boolean(getTeacherSlotRecord(r, day, slot)?.present)).length;
       const absentCount = groupMembers.length - presentCount;
+      const mainCheckedInCount = groupMembers.filter(r => Boolean(isD1 ? r.d1CheckedIn : r.d2CheckedIn)).length;
 
       const rosterTitle = document.getElementById('teacher-roster-title');
       const rosterStats = document.getElementById('teacher-roster-stats');
@@ -3611,7 +3669,8 @@
         rosterStats.innerHTML = `
           <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800">${dayShort} ${slotLabel}</span>
           <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">應到：${groupMembers.length} 人</span>
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已點名：${presentCount} 人</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">本時段已點名：${presentCount} 人</span>
+          <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800">🔗 當日總報到：${mainCheckedInCount} / ${groupMembers.length} 人</span>
           <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">未點名：${absentCount} 人</span>
         `;
       }
@@ -3706,6 +3765,107 @@
                   ${r.failReason
                     ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg ${isLeaveToday ? 'bg-amber-100 text-amber-900 font-bold border border-amber-300' : 'bg-slate-100 text-slate-700'}">${escapeHtml(r.failReason)}</span>`
                     : '<span class="text-slate-400">—</span>'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // 渲染功能視圖 2：報到領餐系統（即時連動全系統學員報到與領餐情形）
+      const cmScope = document.getElementById('teacher-cm-scope')?.value || 'GROUP';
+      const cmFilter = document.getElementById('teacher-cm-filter')?.value || 'ALL';
+      const cmSearch = (document.getElementById('teacher-cm-search')?.value || '').trim().toLowerCase();
+      const allApproved = sortRecordsForRoster(appState.records.filter(r => r.regStatus === '成功'));
+      const baseCmList = cmScope === 'ALL' ? allApproved : groupMembers;
+
+      const cmTitle = document.getElementById('teacher-cm-title');
+      if (cmTitle) {
+        cmTitle.textContent = cmScope === 'ALL'
+          ? `全體錄取學員報到與領餐即時情形（${dayLabel}）`
+          : `${grp}組 學員報到與領餐即時情形（${dayLabel}）`;
+      }
+
+      const cmArrivedCount = baseCmList.filter(r => isD1 ? r.d1CheckedIn : r.d2CheckedIn).length;
+      const cmUnarrivedCount = baseCmList.length - cmArrivedCount;
+      const cmMealPickedCount = baseCmList.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked).length;
+      const cmMeatCount = baseCmList.filter(r => r.meal !== '素').length;
+      const cmVegCount = baseCmList.filter(r => r.meal === '素').length;
+
+      const cmStatsEl = document.getElementById('teacher-cm-stats');
+      if (cmStatsEl) {
+        cmStatsEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div class="text-[11px] font-bold text-slate-500">應到學員總數</div>
+            <div class="text-xl font-black text-slate-900 mt-0.5">${baseCmList.length} <span class="text-xs font-normal text-slate-500">人</span></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs">
+            <div class="text-[11px] font-bold text-emerald-700">✅ ${dayShort} 已報到</div>
+            <div class="text-xl font-black text-emerald-700 mt-0.5">${cmArrivedCount} <span class="text-xs font-normal text-slate-500">/ ${baseCmList.length} 人</span></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-amber-200 shadow-2xs">
+            <div class="text-[11px] font-bold text-amber-700">⏳ ${dayShort} 未報到</div>
+            <div class="text-xl font-black text-amber-700 mt-0.5">${cmUnarrivedCount} <span class="text-xs font-normal text-slate-500">人</span></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white border border-orange-200 shadow-2xs">
+            <div class="text-[11px] font-bold text-orange-700">🍱 ${dayShort} 已領餐</div>
+            <div class="text-xl font-black text-orange-700 mt-0.5">${cmMealPickedCount} <span class="text-xs font-normal text-slate-500">份 (葷${cmMeatCount}/素${cmVegCount})</span></div>
+          </div>
+        `;
+      }
+
+      const filteredCmList = baseCmList.filter(r => {
+        const dayCi = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
+        const dayMeal = isD1 ? r.d1MealPicked : r.d2MealPicked;
+        if (cmFilter === 'DAY_ARRIVED' && !dayCi) return false;
+        if (cmFilter === 'DAY_UNARRIVED' && dayCi) return false;
+        if (cmFilter === 'DAY_MEAL_PICKED' && !dayMeal) return false;
+        if (cmFilter === 'DAY_MEAL_UNPICKED' && (!dayCi || dayMeal)) return false;
+        if (cmSearch && !`${r.studentName} ${r.schoolName} ${r.gradeLevel} ${r.customStudentNo || ''}`.toLowerCase().includes(cmSearch)) return false;
+        return true;
+      });
+
+      const cmTbody = document.getElementById('teacher-cm-tbody');
+      if (cmTbody) {
+        if (!filteredCmList.length) {
+          cmTbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">目前篩選條件下無符合之學員報到／領餐紀錄</td></tr>';
+        } else {
+          cmTbody.innerHTML = filteredCmList.map((r, idx) => {
+            const gCode = r.groupCode || normalizeGroupCode(r.groupName);
+            const noText = r.customStudentNo ? escapeHtml(r.customStudentNo) : (gCode ? `${gCode}${String(idx + 1).padStart(2, '0')}` : `${idx + 1}`);
+            return `
+              <tr class="hover:bg-blue-50/40">
+                <td class="px-3.5 py-3 font-mono font-bold text-indigo-700">${noText}</td>
+                <td class="px-3.5 py-3 font-bold text-slate-700">${gCode ? `${gCode}組` : '未分組'}</td>
+                <td class="px-3.5 py-3 font-extrabold text-slate-900">${escapeHtml(r.studentName)}</td>
+                <td class="px-3.5 py-3 text-slate-600">${escapeHtml(r.schoolName)} ${escapeHtml(r.gradeLevel)}</td>
+                <td class="px-3.5 py-3">
+                  ${r.meal === '素'
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🥬 素食</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold">🍗 葷食</span>'}
+                </td>
+                <td class="px-3.5 py-3">
+                  <div class="flex items-center gap-1.5">
+                    ${r.d1CheckedIn
+                      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ 已報到 ${escapeHtml(r.d1CheckInTime)}</span>`
+                      : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">⏳ 未報到</span>'}
+                    ${r.d1MealPicked
+                      ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold">🍱 已領餐 ${escapeHtml(r.d1MealTime)}</span>`
+                      : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">未領餐</span>'}
+                  </div>
+                </td>
+                <td class="px-3.5 py-3">
+                  <div class="flex items-center gap-1.5">
+                    ${r.d2CheckedIn
+                      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ 已報到 ${escapeHtml(r.d2CheckInTime)}</span>`
+                      : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">⏳ 未報到</span>'}
+                    ${r.d2MealPicked
+                      ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold">🍱 已領餐 ${escapeHtml(r.d2MealTime)}</span>`
+                      : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">未領餐</span>'}
+                  </div>
+                </td>
+                <td class="px-3.5 py-3 font-mono">
+                  ${r.phone ? `<a href="tel:${escapeHtml(r.phone)}" class="text-blue-600 hover:underline font-bold">${escapeHtml(r.phone)}</a>` : '<span class="text-slate-400">—</span>'}
                 </td>
               </tr>
             `;
@@ -3940,6 +4100,222 @@
       }
     });
 
+    function loadSavedGoogleSheetConfig() {
+      try {
+        const savedId = localStorage.getItem('ntnu_usr_google_sheet_id_v1');
+        const savedGid = localStorage.getItem('ntnu_usr_google_sheet_gid_v1');
+        // 若先前的佔位範例 ID 曾被快取，自動恢復為正確的正式 Google 試算表 ID
+        if (savedId && savedId !== '1t-a-G5V0nZ2yT9uR8W0fN3tG5V0nZ2yT9uR8W0fN3tG') {
+          GOOGLE_SHEET_ID = savedId;
+        } else {
+          GOOGLE_SHEET_ID = DEFAULT_GOOGLE_SHEET_ID;
+          localStorage.removeItem('ntnu_usr_google_sheet_id_v1');
+        }
+        if (savedGid) GOOGLE_SHEET_GID = savedGid;
+      } catch (e) {}
+      updateGoogleSheetBindingUI();
+    }
+
+    function updateGoogleSheetBindingUI() {
+      const srcInp = document.getElementById('google-sheet-source-input');
+      const gidInp = document.getElementById('google-sheet-gid-input');
+      const infoEl = document.getElementById('current-sheet-binding-info');
+      if (srcInp && !srcInp.value) srcInp.value = GOOGLE_SHEET_ID;
+      if (gidInp && !gidInp.value) gidInp.value = GOOGLE_SHEET_GID;
+      if (infoEl) infoEl.textContent = `目前試算表 ID：${GOOGLE_SHEET_ID} ｜ GID：${GOOGLE_SHEET_GID}`;
+    }
+
+    window.saveGoogleSheetSourceConfig = function () {
+      const rawSrc = (document.getElementById('google-sheet-source-input')?.value || '').trim();
+      const rawGid = (document.getElementById('google-sheet-gid-input')?.value || '').trim();
+      if (!rawSrc) {
+        showToast('⚠️ 請輸入 Google 試算表網址或試算表 ID', 'warning');
+        return;
+      }
+      let extractedId = rawSrc;
+      let extractedGid = rawGid;
+      const idMatch = rawSrc.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (idMatch) {
+        extractedId = idMatch[1];
+      }
+      const gidMatch = rawSrc.match(/[?#&]gid=(\d+)/);
+      if (gidMatch && !extractedGid) {
+        extractedGid = gidMatch[1];
+      }
+      GOOGLE_SHEET_ID = extractedId;
+      GOOGLE_SHEET_GID = extractedGid || '0';
+      try {
+        localStorage.setItem('ntnu_usr_google_sheet_id_v1', GOOGLE_SHEET_ID);
+        localStorage.setItem('ntnu_usr_google_sheet_gid_v1', GOOGLE_SHEET_GID);
+      } catch (e) {}
+      const srcInp = document.getElementById('google-sheet-source-input');
+      const gidInp = document.getElementById('google-sheet-gid-input');
+      if (srcInp) srcInp.value = GOOGLE_SHEET_ID;
+      if (gidInp) gidInp.value = GOOGLE_SHEET_GID;
+      updateGoogleSheetBindingUI();
+      showToast('🔄 已更新試算表綁定設定，正在重新讀取...', 'info');
+      syncFromGoogleSheet();
+    };
+
+    // 透過 JSONP 腳本動態注入讀取 Google Sheets，徹底避開瀏覽器 CORS 跨域阻擋
+    function fetchGoogleSheetViaJsonp(sheetId, gid, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__gviz_cb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          settled = true;
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          cleanup();
+          reject(new Error('連線逾時（請檢查網路狀態，或確認試算表共用權限已設為「知道連結的任何人皆可檢視」）'));
+        }, timeoutMs);
+
+        window[cbName] = function (response) {
+          if (settled) return;
+          clearTimeout(timer);
+          cleanup();
+          resolve(response);
+        };
+
+        script.onerror = function () {
+          if (settled) return;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('無法載入 Google 試算表腳本（試算表可能未公開或 ID 有誤）'));
+        };
+
+        const tqx = encodeURIComponent(`out:json;responseHandler:${cbName}`);
+        script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=${tqx}&gid=${encodeURIComponent(gid)}&_=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    // 備援通道 2：透過標準 fetch 讀取並解析 gviz JSON
+    async function fetchGoogleSheetViaFetch(sheetId, gid) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&gid=${encodeURIComponent(gid)}&_=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}（請確認試算表 ID 正確且已開啟「知道連結的任何人皆可檢視」）`);
+      }
+      const rawText = await res.text();
+      if (/accounts\.google\.com|ServiceLogin/i.test(rawText)) {
+        throw new Error('試算表目前為「受限制」未公開狀態，請至試算表右上角「共用」改為「知道連結的任何人皆可檢視」');
+      }
+      const marker = 'google.visualization.Query.setResponse(';
+      const markerIdx = rawText.indexOf(marker);
+      let jsonStr = '';
+      if (markerIdx !== -1) {
+        const startIdx = markerIdx + marker.length;
+        const endIdx = rawText.lastIndexOf(');');
+        jsonStr = endIdx > startIdx ? rawText.slice(startIdx, endIdx).trim() : '';
+      }
+      if (!jsonStr || !jsonStr.startsWith('{')) {
+        throw new Error('Google Sheet 回傳非預期格式（請確認試算表共用權限已設為「知道連結的任何人皆可檢視」）');
+      }
+      return JSON.parse(jsonStr);
+    }
+
+    // 備援通道 3：透過 Google 試算表官方 CSV 匯出端點讀取並轉換為標準 gviz 結構
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let curRow = [];
+      let curVal = '';
+      let inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            curVal += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            curVal += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            curRow.push(curVal);
+            curVal = '';
+          } else if (ch === '\r' && next === '\n') {
+            curRow.push(curVal);
+            rows.push(curRow);
+            curRow = [];
+            curVal = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            curRow.push(curVal);
+            rows.push(curRow);
+            curRow = [];
+            curVal = '';
+          } else {
+            curVal += ch;
+          }
+        }
+      }
+      if (curVal.length > 0 || curRow.length > 0) {
+        curRow.push(curVal);
+        rows.push(curRow);
+      }
+      return rows;
+    }
+
+    async function fetchGoogleSheetViaCsv(sheetId, gid) {
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=csv&gid=${encodeURIComponent(gid)}&_=${Date.now()}`;
+      const res = await fetch(csvUrl);
+      if (!res.ok) {
+        throw new Error(`CSV 通道讀取失敗 (HTTP ${res.status})，請確認試算表共用權限為「知道連結的任何人皆可檢視」`);
+      }
+      const text = await res.text();
+      if (/<!DOCTYPE html>|accounts\.google\.com|ServiceLogin/i.test(text)) {
+        throw new Error('試算表目前未開放公開檢視權限（導向 Google 登入頁）');
+      }
+      const matrix = parseCsvRows(text);
+      if (!matrix || matrix.length === 0) {
+        throw new Error('試算表內容為空');
+      }
+      const headers = matrix[0].map(h => ({ label: String(h || '').trim() }));
+      const dataRows = matrix.slice(1).map(r => ({
+        c: r.map(cell => ({ v: cell, f: cell }))
+      }));
+      return {
+        status: 'ok',
+        table: {
+          cols: headers,
+          rows: dataRows
+        }
+      };
+    }
+
+    window.diagnoseGoogleSheetConnection = async function () {
+      showToast('🩺 正在檢測試算表三通道連線狀態...', 'info');
+      try {
+        await fetchGoogleSheetViaJsonp(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID, 6000);
+        showToast('✅ 通道 1（JSONP）連線正常！可直接讀取試算表', 'success');
+        return;
+      } catch (e1) {}
+      try {
+        await fetchGoogleSheetViaFetch(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+        showToast('✅ 通道 2（Fetch GViz）連線正常！可直接讀取試算表', 'success');
+        return;
+      } catch (e2) {}
+      try {
+        await fetchGoogleSheetViaCsv(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+        showToast('✅ 通道 3（CSV 匯出）連線正常！可直接讀取試算表', 'success');
+        return;
+      } catch (e3) {
+        showToast(`❌ 三通道皆無法存取：${e3.message}`, 'error');
+      }
+    };
+
     async function syncFromGoogleSheet(options = {}) {
       const isSilent = Boolean(options && options.silent);
       if (appState.syncing) return;
@@ -3948,24 +4324,21 @@
         updateSyncStatusBadge('loading', '正在同步 Google Sheet...');
       }
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&gid=${GOOGLE_SHEET_GID}&_=${Date.now()}`;
-        const res = await fetch(url);
-        const rawText = await res.text();
-        // 精準萃取 google.visualization.Query.setResponse({...}) 內的 JSON 物件，忽略前置註解與 HTML
-        const marker = 'google.visualization.Query.setResponse(';
-        const markerIdx = rawText.indexOf(marker);
-        let jsonStr = '';
-        if (markerIdx !== -1) {
-          const startIdx = markerIdx + marker.length;
-          const endIdx = rawText.lastIndexOf(');');
-          jsonStr = endIdx > startIdx ? rawText.slice(startIdx, endIdx).trim() : '';
+        let parsed = null;
+        let lastErr = null;
+        try {
+          parsed = await fetchGoogleSheetViaJsonp(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+        } catch (jsonpErr) {
+          lastErr = jsonpErr;
+          try {
+            parsed = await fetchGoogleSheetViaFetch(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+          } catch (fetchErr) {
+            lastErr = fetchErr;
+            parsed = await fetchGoogleSheetViaCsv(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+          }
         }
-        if (!jsonStr || !jsonStr.startsWith('{')) {
-          throw new Error('Google Sheet 回傳非預期格式（請確認試算表共用權限已設為「知道連結的任何人皆可檢視」，或 GOOGLE_SHEET_ID 正確）');
-        }
-        const parsed = JSON.parse(jsonStr);
-        if (parsed.status === 'error') {
-          const errMsg = (parsed.errors && parsed.errors[0] && parsed.errors[0].detailed_message) || '試算表讀取遭拒';
+        if (!parsed || parsed.status === 'error') {
+          const errMsg = (parsed && parsed.errors && parsed.errors[0] && parsed.errors[0].detailed_message) || (lastErr && lastErr.message) || '試算表讀取遭拒，請確認共用權限設為「知道連結的任何人皆可檢視」';
           throw new Error(errMsg);
         }
         const cols = (parsed.table?.cols || []).map(c => String(c.label || '').trim());
@@ -4130,8 +4503,8 @@
       } catch (err) {
         console.warn('Google Sheet sync warning:', err?.message || err);
         if (!isSilent) {
-          updateSyncStatusBadge('error', '試算表未公開或網址無效');
-          showToast('⚠️ 無法讀取 Google Sheet（請確認試算表已設為「知道連結的任何人可檢視」）', 'warning');
+          updateSyncStatusBadge('error', '無法讀取試算表（請檢查共用權限或ID）');
+          showToast(`⚠️ 讀取失敗：${err?.message || '請確認試算表已設為「知道連結的任何人皆可檢視」'}`, 'warning');
         }
       } finally {
         appState.syncing = false;
@@ -4654,9 +5027,9 @@
 
     function unlockAdminPanel(e) {
       e.preventDefault();
-      const val = document.getElementById('admin-pwd-input').value;
+      const val = normalizePasswordInput(document.getElementById('admin-pwd-input')?.value);
       const err = document.getElementById('admin-pwd-error');
-      if (val === ADMIN_PASSWORD) {
+      if (val === STAFF_PASSWORD) {
         appState.adminUnlocked = true;
         err?.classList.add('hidden');
         document.getElementById('admin-pwd-input').value = '';
@@ -4750,15 +5123,23 @@
       const tbody = document.getElementById('staff-roster-tbody');
       if (!tbody) return;
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">目前篩選條件下無符合之錄取學員</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400 text-xs">目前篩選條件下無符合之錄取學員</td></tr>';
         return;
       }
 
+      const dayKey = isD1 ? 'd1' : 'd2';
       tbody.innerHTML = rows.map((r, i) => {
         const ci = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
         const ciTime = isD1 ? r.d1CheckInTime : r.d2CheckInTime;
         const gCode = r.groupCode || normalizeGroupCode(r.groupName);
         const studentNoText = r.customStudentNo ? escapeHtml(r.customStudentNo) : `${i + 1}`;
+
+        const daySlotsHtml = TEACHER_SLOT_DEFS.map(sDef => {
+          const p = Boolean(getTeacherSlotRecord(r, dayKey, sDef.key)?.present);
+          return `<span title="${sDef.label}：${p ? '已課堂點名' : '未點名'}" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${p ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-slate-100 text-slate-400'}">${sDef.label.replace('時段', '')}</span>`;
+        }).join(' ');
+        const dayPresentCount = TEACHER_SLOT_DEFS.filter(sDef => Boolean(getTeacherSlotRecord(r, dayKey, sDef.key)?.present)).length;
+
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-mono text-xs ${r.customStudentNo ? 'font-extrabold text-indigo-700' : 'text-slate-400'}">${studentNoText}</td>
@@ -4768,6 +5149,12 @@
             <td class="px-4 py-3 font-bold text-slate-900">${escapeHtml(r.studentName)}</td>
             <td class="px-4 py-3">${r.meal === '素' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🥬 素食</span>' : '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold">🍗 葷食</span>'}</td>
             <td class="px-4 py-3">${ci ? `<span class="text-emerald-700 font-bold text-xs">✅ 已報到 ${ciTime}</span>` : '<span class="text-amber-600 font-semibold text-xs">⏳ 尚未報到</span>'}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <div class="inline-flex flex-col items-center gap-1">
+                <div class="flex items-center gap-1">${daySlotsHtml}</div>
+                <span class="text-[10px] font-mono text-slate-500">當日 ${dayPresentCount}/4 時段</span>
+              </div>
+            </td>
             <td class="px-4 py-3 text-right">
               <button type="button" onclick="toggleStudentCheckIn('${r.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${ci ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'}">
                 ${ci ? '取消報到' : '✅ 標記已報到'}
@@ -5368,9 +5755,9 @@
 
     function unlockScheduleSetup(e) {
       e.preventDefault();
-      const val = document.getElementById('schedule-pwd-input').value;
+      const val = normalizePasswordInput(document.getElementById('schedule-pwd-input')?.value);
       const err = document.getElementById('schedule-pwd-error');
-      if (val === SHEET_OVERVIEW_PASSWORD) {
+      if (val === MANAGER_PASSWORD) {
         appState.scheduleUnlocked = true;
         err?.classList.add('hidden');
         document.getElementById('schedule-pwd-input').value = '';
@@ -5635,13 +6022,13 @@
     }
 
     // -------------------------------------------------------------------------
-    // Google Sheet 資料總覽（第二道密碼 2526）
+    // Google Sheet 資料總覽（管理員密碼 2526M）
     // -------------------------------------------------------------------------
     function unlockSheetOverview(e) {
       e.preventDefault();
-      const val = document.getElementById('sheet-pwd-input').value;
+      const val = normalizePasswordInput(document.getElementById('sheet-pwd-input')?.value);
       const err = document.getElementById('sheet-pwd-error');
-      if (val === SHEET_OVERVIEW_PASSWORD) {
+      if (val === MANAGER_PASSWORD) {
         appState.sheetUnlocked = true;
         err?.classList.add('hidden');
         document.getElementById('sheet-pwd-input').value = '';
@@ -5888,9 +6275,9 @@
 
     function verifyPhotoAuthPassword(e) {
       e.preventDefault();
-      const val = document.getElementById('photo-auth-pwd-input')?.value || '';
+      const val = normalizePasswordInput(document.getElementById('photo-auth-pwd-input')?.value);
       const err = document.getElementById('photo-auth-pwd-error');
-      if (val !== SHEET_OVERVIEW_PASSWORD) {
+      if (val !== MANAGER_PASSWORD) {
         err?.classList.remove('hidden');
         return;
       }
@@ -6388,6 +6775,8 @@ function doPost(e) {
         const savedUrl = localStorage.getItem('ntnu_usr_apps_script_url_v1');
         if (savedUrl) appState.appsScriptUrl = savedUrl;
       } catch (e) {}
+
+      loadSavedGoogleSheetConfig();
 
       const codeBox = document.getElementById('apps-script-code-box');
       if (codeBox) codeBox.textContent = CODE_GS_TEMPLATE;
