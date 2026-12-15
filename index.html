@@ -1175,7 +1175,7 @@
     </section>
 
     <!-- =====================================================================
-         分頁：帶班老師專區（各組專屬密碼驗證 → 左側側面板：課表／學員名單／上傳成果）
+         分頁：帶班老師專區（各組與機動組專屬密碼驗證 → 左側側面板：課表／學員名單／上傳成果）
          ===================================================================== -->
     <section id="panel-teacher" class="space-y-6 hidden animate-fade-up">
       <!-- 帶班老師專區密碼鎖定畫面（不提示任何密碼） -->
@@ -1184,10 +1184,10 @@
           🔐
         </div>
         <h3 class="text-lg font-bold text-slate-900">帶班老師專區已鎖定</h3>
-        <p class="text-xs text-slate-500 mt-1">請輸入各組帶班老師專用密碼，系統將自動開啟對應組別之專屬面板。</p>
+        <p class="text-xs text-slate-500 mt-1">請輸入各組帶班老師或機動組人員專用密碼，系統將自動開啟對應之專屬面板。</p>
         <form onsubmit="unlockTeacherZone(event)" class="mt-5 space-y-3 text-left">
           <div class="relative">
-            <input id="teacher-pwd-input" type="password" required placeholder="請輸入各組專用驗證密碼" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
+            <input id="teacher-pwd-input" type="password" required placeholder="請輸入專用驗證密碼" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none" />
             <button type="button" onclick="togglePasswordVisibility('teacher-pwd-input')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm">
               👁️
             </button>
@@ -1202,14 +1202,14 @@
       <!-- 解鎖後帶班老師工作台（左側側面板 + 右側專屬功能主畫面） -->
       <div id="teacher-unlocked-content" class="hidden">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
-          <!-- 頂部專屬組別資訊列與日期選擇 -->
+          <!-- 頂部專屬組別資訊列與日期選擇（機動組於日期旁顯示組別切換選項） -->
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
-                👩‍🏫 <span id="teacher-badge-group">A組</span> 帶班老師專用工作台
+                👩‍🏫 <span id="teacher-badge-group">A組</span> 專用工作台
               </div>
               <h2 id="teacher-main-heading" class="text-xl font-bold text-slate-900">帶班老師專區（A組）</h2>
-              <p class="text-sm text-slate-500 mt-1">已自動載入本組專屬課表、學員名單與各時段成果上傳雲端資料夾。</p>
+              <p id="teacher-main-subtitle" class="text-sm text-slate-500 mt-1">已自動載入本組專屬課表、學員名單與各時段成果上傳雲端資料夾。</p>
             </div>
             <div class="flex flex-wrap items-end gap-3">
               <div>
@@ -1217,6 +1217,19 @@
                 <select id="teacher-day-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[180px]">
                   <option value="d1">12/25（五）第一天</option>
                   <option value="d2">12/26（六）第二天</option>
+                </select>
+              </div>
+              <div id="teacher-mobile-group-wrap" class="hidden">
+                <label for="teacher-mobile-group-select" class="block text-xs font-semibold text-indigo-700 mb-1">檢視組別切換</label>
+                <select id="teacher-mobile-group-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border-2 border-indigo-300 bg-indigo-50/60 text-sm font-extrabold text-indigo-950 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none min-w-[130px]">
+                  <option value="A">A組</option>
+                  <option value="B">B組</option>
+                  <option value="C">C組</option>
+                  <option value="D">D組</option>
+                  <option value="E">E組</option>
+                  <option value="F">F組</option>
+                  <option value="G">G組</option>
+                  <option value="H">H組</option>
                 </select>
               </div>
               <button type="button" onclick="lockTeacherZone()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
@@ -1326,21 +1339,21 @@
                 </div>
               </div>
 
-              <!-- 功能視圖 3：上傳成果（四個時段按鈕連結至對應 Google 雲端硬碟資料夾） -->
+              <!-- 功能視圖 3：上傳成果（A～H組為四時段成果資料夾；機動組為採訪影片上傳與注意事項） -->
               <div id="teacher-view-upload" class="hidden space-y-4">
                 <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-5 sm:p-6">
                   <div class="flex items-start gap-3 pb-4 border-b border-sky-200/70">
-                    <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
+                    <div id="teacher-upload-header-icon" class="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
                       ☁️
                     </div>
                     <div>
                       <h3 id="teacher-upload-title" class="text-base sm:text-lg font-extrabold text-slate-900">A組 活動成果雲端上傳資料夾</h3>
-                      <p class="text-xs text-slate-600 mt-0.5">請點選下方對應場次時段按鍵，系統將直接開啟該時段專屬之 Google 雲端硬碟資料夾供上傳照片與成果檔案。</p>
+                      <p id="teacher-upload-subtitle" class="text-xs text-slate-600 mt-0.5">請點選下方對應場次時段按鍵，系統將直接開啟該時段專屬之 Google 雲端硬碟資料夾供上傳照片與成果檔案。</p>
                     </div>
                   </div>
 
-                  <!-- 明確提醒老師：精選照片與成果冊製作規範 -->
-                  <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 text-xs sm:text-sm text-amber-950 shadow-xs">
+                  <!-- 提醒區（依 A～H 帶班老師或機動組人員動態切換顯示內容） -->
+                  <div id="teacher-upload-reminder-box" class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 text-xs sm:text-sm text-amber-950 shadow-xs">
                     <div class="font-extrabold text-amber-900 flex items-center gap-1.5 mb-2">
                       <span>📌</span>
                       <span>成果上傳與成果冊填寫重要提醒：</span>
@@ -2725,8 +2738,29 @@
       '2526E': 'E',
       '2526F': 'F',
       '2526G': 'G',
-      '2526H': 'H'
+      '2526H': 'H',
+      '2526Z': 'MOBILE'
     };
+    const MOBILE_TEAM_UPLOAD_FOLDERS = [
+      {
+        key: 'junior_high',
+        label: '國中生',
+        sub: '竹圍國中採訪影片上傳雲端資料夾',
+        icon: '🎬',
+        url: 'https://drive.google.com/drive/folders/12S-iUUFW_hq9gY1kD1fh6u2vhC8VnfUm?usp=drive_link',
+        colorClass: 'border-indigo-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/60',
+        badgeClass: 'bg-indigo-100 text-indigo-800'
+      },
+      {
+        key: 'elementary',
+        label: '國小生',
+        sub: '竹圍國小採訪影片上傳雲端資料夾',
+        icon: '🎥',
+        url: 'https://drive.google.com/drive/folders/1NZaqlFazSdaY7ib0Ai2oN1RnO7_ah5R_?usp=drive_link',
+        colorClass: 'border-emerald-200 hover:border-emerald-400 bg-white hover:bg-emerald-50/60',
+        badgeClass: 'bg-emerald-100 text-emerald-800'
+      }
+    ];
     const TEACHER_UPLOAD_FOLDERS = {
       A: {
         d1_am: 'https://drive.google.com/drive/folders/17xuAz_IjK5wVFTIXnuoqGBKYEyeIxEwo?usp=drive_link',
@@ -2932,6 +2966,7 @@
       lastSyncText: '',
       lastQueriedStudentId: null,
       lastQueriedSchoolCode: '',
+      teacherRole: '',
       teacherGroup: '',
       teacherDay: 'd1',
       teacherSideTab: 'schedule',
@@ -3215,7 +3250,7 @@
     }
 
     // =========================================================================
-    // 8. 帶班老師專區（各組專屬密碼驗證 + 左側側面板：課表／學員名單／上傳成果）
+    // 8. 帶班老師專區（各組與機動組專屬密碼驗證 + 左側側面板：課表／學員名單／上傳成果）
     // =========================================================================
     function resetTeacherPageState() {
       document.getElementById('teacher-lock-screen')?.classList.toggle('hidden', appState.teacherUnlocked);
@@ -3228,18 +3263,23 @@
       const errEl = document.getElementById('teacher-pwd-error');
       const rawVal = inputEl ? inputEl.value.trim() : '';
       const normalizedVal = rawVal.toUpperCase();
-      const matchedGroup = TEACHER_GROUP_PASSWORDS[normalizedVal];
+      const matchedRole = TEACHER_GROUP_PASSWORDS[normalizedVal];
 
-      if (matchedGroup) {
+      if (matchedRole) {
         appState.teacherUnlocked = true;
-        appState.teacherGroup = matchedGroup;
+        appState.teacherRole = matchedRole;
+        appState.teacherGroup = matchedRole === 'MOBILE' ? 'A' : matchedRole;
         appState.teacherSideTab = 'schedule';
+        const mobileGroupSel = document.getElementById('teacher-mobile-group-select');
+        if (mobileGroupSel) mobileGroupSel.value = appState.teacherGroup;
+
         errEl?.classList.add('hidden');
         if (inputEl) inputEl.value = '';
         resetTeacherPageState();
         switchTeacherSideTab('schedule');
         renderTeacherZone();
-        showToast(`🔓 已解鎖「${matchedGroup}組」帶班老師專區`, 'success');
+        const roleLabel = matchedRole === 'MOBILE' ? '機動組' : `${matchedRole}組`;
+        showToast(`🔓 已解鎖「${roleLabel}」專用工作台`, 'success');
       } else {
         errEl?.classList.remove('hidden');
       }
@@ -3247,6 +3287,7 @@
 
     function lockTeacherZone() {
       appState.teacherUnlocked = false;
+      appState.teacherRole = '';
       appState.teacherGroup = '';
       appState.teacherSideTab = 'schedule';
       resetTeacherPageState();
@@ -3256,6 +3297,10 @@
     function onTeacherSelectionChange() {
       const day = document.getElementById('teacher-day-select')?.value || 'd1';
       appState.teacherDay = day;
+      if (appState.teacherRole === 'MOBILE') {
+        const selGrp = document.getElementById('teacher-mobile-group-select')?.value || 'A';
+        appState.teacherGroup = selGrp;
+      }
       renderTeacherZone();
     }
 
@@ -3315,6 +3360,7 @@
         resetTeacherPageState();
         return;
       }
+      const isMobileTeam = appState.teacherRole === 'MOBILE';
       const grp = appState.teacherGroup;
       const day = appState.teacherDay || 'd1';
       const isD1 = day === 'd1';
@@ -3322,10 +3368,24 @@
 
       const badgeGrpEl = document.getElementById('teacher-badge-group');
       const mainHeadingEl = document.getElementById('teacher-main-heading');
+      const mainSubtitleEl = document.getElementById('teacher-main-subtitle');
       const sidebarTitleEl = document.getElementById('teacher-sidebar-group-title');
-      if (badgeGrpEl) badgeGrpEl.textContent = `${grp}組`;
-      if (mainHeadingEl) mainHeadingEl.textContent = `帶班老師專區（${grp}組）`;
-      if (sidebarTitleEl) sidebarTitleEl.textContent = `${grp}組 專屬面板`;
+      const mobileGroupWrap = document.getElementById('teacher-mobile-group-wrap');
+
+      if (mobileGroupWrap) {
+        mobileGroupWrap.classList.toggle('hidden', !isMobileTeam);
+      }
+      if (isMobileTeam) {
+        if (badgeGrpEl) badgeGrpEl.textContent = `機動組（目前檢視：${grp}組）`;
+        if (mainHeadingEl) mainHeadingEl.textContent = `帶班老師專區（機動組・目前檢視 ${grp}組）`;
+        if (mainSubtitleEl) mainSubtitleEl.textContent = '可於右上方切換檢視 A～H 各組課表與學員名單，並於左側「上傳成果」上傳國中小採訪影片。';
+        if (sidebarTitleEl) sidebarTitleEl.textContent = '機動組 專屬面板';
+      } else {
+        if (badgeGrpEl) badgeGrpEl.textContent = `${grp}組`;
+        if (mainHeadingEl) mainHeadingEl.textContent = `帶班老師專區（${grp}組）`;
+        if (mainSubtitleEl) mainSubtitleEl.textContent = '已自動載入本組專屬課表、學員名單與各時段成果上傳雲端資料夾。';
+        if (sidebarTitleEl) sidebarTitleEl.textContent = `${grp}組 專屬面板`;
+      }
 
       // 1. 渲染該組別課表（連動工作人後台「分組設置專區」與 GitHub 資料夾）
       const schTitle = document.getElementById('teacher-schedule-title');
@@ -3473,42 +3533,112 @@
         }
       }
 
-      // 3. 渲染「上傳成果」四個時段按鈕（連結至該組專屬 Google 雲端硬碟資料夾）
+      // 3. 渲染「上傳成果」區塊（A～H組顯示四個時段成果資料夾；機動組顯示採訪影片提醒與國中生／國小生上傳按鈕）
       const uploadTitle = document.getElementById('teacher-upload-title');
+      const uploadSubtitle = document.getElementById('teacher-upload-subtitle');
+      const uploadReminderBox = document.getElementById('teacher-upload-reminder-box');
       const uploadGrid = document.getElementById('teacher-upload-buttons-grid');
-      if (uploadTitle) uploadTitle.textContent = `${grp}組 活動成果雲端上傳資料夾`;
-      if (uploadGrid) {
-        const folders = TEACHER_UPLOAD_FOLDERS[grp] || {};
-        const slots = [
-          { key: 'd1_am', label: '12/25上午', sub: '第一天（週五）上午場次成果', icon: '🌅', colorClass: 'border-amber-200 hover:border-amber-400 bg-white hover:bg-amber-50/60', badgeClass: 'bg-amber-100 text-amber-800' },
-          { key: 'd1_pm', label: '12/25下午', sub: '第一天（週五）下午場次成果', icon: '☀️', colorClass: 'border-orange-200 hover:border-orange-400 bg-white hover:bg-orange-50/60', badgeClass: 'bg-orange-100 text-orange-800' },
-          { key: 'd2_am', label: '12/26上午', sub: '第二天（週六）上午場次成果', icon: '🌤️', colorClass: 'border-sky-200 hover:border-sky-400 bg-white hover:bg-sky-50/60', badgeClass: 'bg-sky-100 text-sky-800' },
-          { key: 'd2_pm', label: '12/26下午', sub: '第二天（週六）下午場次成果', icon: '🌇', colorClass: 'border-indigo-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/60', badgeClass: 'bg-indigo-100 text-indigo-800' }
-        ];
-        uploadGrid.innerHTML = slots.map(slot => {
-          const url = folders[slot.key] || '#';
-          return `
+
+      if (isMobileTeam) {
+        if (uploadTitle) uploadTitle.textContent = '機動組 採訪影片雲端上傳資料夾';
+        if (uploadSubtitle) uploadSubtitle.textContent = '請依採訪對象學制，點選下方「國中生」或「國小生」按鍵開啟對應之 Google 雲端硬碟資料夾上傳影片。';
+        if (uploadReminderBox) {
+          uploadReminderBox.innerHTML = `
+            <div class="font-extrabold text-amber-900 flex items-center gap-1.5 mb-2">
+              <span>🎬</span>
+              <span>機動組採訪影片拍攝與上傳重要提醒：</span>
+            </div>
+            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed font-medium text-slate-800">
+              <li>
+                <strong>對象：</strong>竹圍國中、竹圍國小參加的學員
+              </li>
+              <li>
+                <strong>人數：</strong>各 3–4 個學員
+              </li>
+              <li>
+                <strong>影片長度：</strong>每人各 1 分鐘
+              </li>
+              <li>
+                <strong>檔案名稱：</strong>年級-學員姓名，如：<span class="font-mono font-bold text-amber-900 bg-amber-100/80 px-1.5 py-0.5 rounded">4-王小迷</span>
+              </li>
+            </ol>
+          `;
+        }
+        if (uploadGrid) {
+          uploadGrid.innerHTML = MOBILE_TEAM_UPLOAD_FOLDERS.map(item => `
             <a
-              href="${escapeHtml(url)}"
+              href="${escapeHtml(item.url)}"
               target="_blank"
               rel="noopener noreferrer"
-              class="group rounded-2xl border-2 ${slot.colorClass} p-5 transition shadow-xs hover:shadow-md flex items-center justify-between gap-4"
+              class="group rounded-2xl border-2 ${item.colorClass} p-5 transition shadow-xs hover:shadow-md flex items-center justify-between gap-4"
             >
               <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-12 h-12 rounded-2xl ${slot.badgeClass} flex items-center justify-center text-2xl shrink-0">
-                  ${slot.icon}
+                <div class="w-12 h-12 rounded-2xl ${item.badgeClass} flex items-center justify-center text-2xl shrink-0">
+                  ${item.icon}
                 </div>
                 <div class="min-w-0">
-                  <div class="text-base font-black text-slate-900 group-hover:text-sky-700 transition">${slot.label}</div>
-                  <div class="text-xs text-slate-500 mt-0.5">${grp}組・${slot.sub}</div>
+                  <div class="text-base font-black text-slate-900 group-hover:text-sky-700 transition">${item.label}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${item.sub}</div>
                 </div>
               </div>
               <span class="px-3.5 py-2 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white text-xs font-extrabold shrink-0 transition">
                 開啟雲端 ↗
               </span>
             </a>
+          `).join('');
+        }
+      } else {
+        if (uploadTitle) uploadTitle.textContent = `${grp}組 活動成果雲端上傳資料夾`;
+        if (uploadSubtitle) uploadSubtitle.textContent = '請點選下方對應場次時段按鍵，系統將直接開啟該時段專屬之 Google 雲端硬碟資料夾供上傳照片與成果檔案。';
+        if (uploadReminderBox) {
+          uploadReminderBox.innerHTML = `
+            <div class="font-extrabold text-amber-900 flex items-center gap-1.5 mb-2">
+              <span>📌</span>
+              <span>成果上傳與成果冊填寫重要提醒：</span>
+            </div>
+            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed font-medium text-slate-800">
+              <li>
+                <strong>每個時段精選 6 張照片</strong>（需包含<span class="text-amber-900 font-bold underline decoration-amber-400 decoration-2 underline-offset-2">近景、遠景及師生互動</span>畫面）。
+              </li>
+              <li>
+                <strong>並完成成果冊</strong>：資料夾內已附有成果冊檔案與格式，請老師<span class="text-amber-900 font-bold underline decoration-amber-400 decoration-2 underline-offset-2">打開檔案將精選照片一一貼上並附上說明文字</span>。
+              </li>
+            </ol>
           `;
-        }).join('');
+        }
+        if (uploadGrid) {
+          const folders = TEACHER_UPLOAD_FOLDERS[grp] || {};
+          const slots = [
+            { key: 'd1_am', label: '12/25上午', sub: '第一天（週五）上午場次成果', icon: '🌅', colorClass: 'border-amber-200 hover:border-amber-400 bg-white hover:bg-amber-50/60', badgeClass: 'bg-amber-100 text-amber-800' },
+            { key: 'd1_pm', label: '12/25下午', sub: '第一天（週五）下午場次成果', icon: '☀️', colorClass: 'border-orange-200 hover:border-orange-400 bg-white hover:bg-orange-50/60', badgeClass: 'bg-orange-100 text-orange-800' },
+            { key: 'd2_am', label: '12/26上午', sub: '第二天（週六）上午場次成果', icon: '🌤️', colorClass: 'border-sky-200 hover:border-sky-400 bg-white hover:bg-sky-50/60', badgeClass: 'bg-sky-100 text-sky-800' },
+            { key: 'd2_pm', label: '12/26下午', sub: '第二天（週六）下午場次成果', icon: '🌇', colorClass: 'border-indigo-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/60', badgeClass: 'bg-indigo-100 text-indigo-800' }
+          ];
+          uploadGrid.innerHTML = slots.map(slot => {
+            const url = folders[slot.key] || '#';
+            return `
+              <a
+                href="${escapeHtml(url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group rounded-2xl border-2 ${slot.colorClass} p-5 transition shadow-xs hover:shadow-md flex items-center justify-between gap-4"
+              >
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl ${slot.badgeClass} flex items-center justify-center text-2xl shrink-0">
+                    ${slot.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-base font-black text-slate-900 group-hover:text-sky-700 transition">${slot.label}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">${grp}組・${slot.sub}</div>
+                  </div>
+                </div>
+                <span class="px-3.5 py-2 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white text-xs font-extrabold shrink-0 transition">
+                  開啟雲端 ↗
+                </span>
+              </a>
+            `;
+          }).join('');
+        }
       }
     }
 
