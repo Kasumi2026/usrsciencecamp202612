@@ -373,6 +373,11 @@
           正在連線 Google Sheet...
         </span>
 
+        <button id="btn-auto-sync-toggle" type="button" onclick="toggleAutoSync30s()" title="點擊可開啟或暫停每30秒自動同步" class="px-3 py-1.5 rounded-full bg-sky-500/25 hover:bg-sky-500/35 text-xs font-semibold text-sky-100 border border-sky-400/30 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="auto-sync-toggle-text">⏱️ 30秒自動更新：開啟 (<span id="auto-sync-countdown">30</span>s)</span>
+        </button>
+
         <button id="btn-header-sync" type="button" onclick="syncFromGoogleSheet()" class="px-3 py-1.5 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 text-xs font-semibold text-emerald-100 border border-emerald-400/30 transition flex items-center gap-1">
           <span id="header-sync-icon">🔄</span>
           <span id="header-sync-text">立即更新資料</span>
@@ -456,7 +461,10 @@
         <button type="button" onclick="syncFromGoogleSheet(); closeMobileMenu();" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-semibold">
           🔄 立即更新資料
         </button>
-        <button type="button" onclick="openSheetSettingsShortcut(); closeMobileMenu();" class="px-3 py-2 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-xs font-semibold">
+        <button type="button" onclick="toggleAutoSync30s();" class="px-3 py-2 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/30 text-xs font-semibold">
+          <span id="mobile-auto-sync-text">⏱️ 30秒自動更新：開</span>
+        </button>
+        <button type="button" onclick="openSheetSettingsShortcut(); closeMobileMenu();" class="col-span-2 px-3 py-2 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-xs font-semibold">
           ⚙️ 連線與寫回設定
         </button>
       </div>
@@ -513,7 +521,7 @@
         <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 flex items-center gap-1.5">
           <button type="button" onclick="requestPhotoAuth('poster')" class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-cosmic-950/75 hover:bg-cosmic-950/90 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs text-slate-200 transition shadow-md">
             <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 0 002-2V6a2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <span class="hidden sm:inline">🔒 套用海報原圖預覽</span>
             <span class="sm:hidden">🔒 原圖</span>
@@ -867,7 +875,7 @@
         </div>
       </div>
 
-      <!-- 首頁快速服務入口卡片列（一鍵串聯至線上報名、個人/各校查詢、當日點名報到與後台管理） -->
+      <!-- 首頁快速服務入口卡片列 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <a
           href="https://forms.gle/5ZKo7aWtfLmsmBeY9"
@@ -958,7 +966,6 @@
          ===================================================================== -->
     <section id="panel-notice" class="space-y-6 hidden animate-fade-up">
       <div class="relative rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-gradient-to-br from-[#162246] via-[#131d3b] to-[#0b1124] px-6 py-12 sm:px-10 sm:py-16 text-white">
-        <!-- 星空點綴背景 -->
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
           <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl"></div>
           <div class="absolute top-1/3 right-10 w-80 h-80 rounded-full bg-purple-500/15 blur-3xl"></div>
@@ -1095,10 +1102,9 @@
     </section>
 
     <!-- =====================================================================
-         分頁 2：獨立「自助報到」專區（可單獨開啟或分享專屬報到連結）
+         分頁 2：獨立「自助報到」專區
          ===================================================================== -->
     <section id="panel-selfcheckin" class="space-y-6 hidden animate-fade-up">
-      <!-- 活動場次日期切換器 & 專屬連結複製 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span class="text-xl">📅</span>
@@ -1123,7 +1129,6 @@
         </div>
       </div>
 
-      <!-- 自助報到主卡片 -->
       <div id="subview-self-checkin" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <div class="max-w-2xl">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
@@ -1169,7 +1174,6 @@
           </div>
         </form>
 
-        <!-- 自助報到即時回饋卡片 -->
         <div id="ci-feedback" class="mt-6 hidden"></div>
       </div>
     </section>
@@ -1178,7 +1182,6 @@
          分頁：帶班老師專區（各組與機動組專屬密碼驗證 → 左側側面板：課表／學員名單／上傳成果）
          ===================================================================== -->
     <section id="panel-teacher" class="space-y-6 hidden animate-fade-up">
-      <!-- 帶班老師專區密碼鎖定畫面（不提示任何密碼） -->
       <div id="teacher-lock-screen" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 max-w-md mx-auto text-center">
         <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl mx-auto mb-4">
           🔐
@@ -1199,24 +1202,31 @@
         </form>
       </div>
 
-      <!-- 解鎖後帶班老師工作台（左側側面板 + 右側專屬功能主畫面） -->
       <div id="teacher-unlocked-content" class="hidden">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
-          <!-- 頂部專屬組別資訊列與日期選擇（機動組於日期旁顯示組別切換選項） -->
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
                 👩‍🏫 <span id="teacher-badge-group">A組</span> 專用工作台
               </div>
               <h2 id="teacher-main-heading" class="text-xl font-bold text-slate-900">帶班老師專區（A組）</h2>
-              <p id="teacher-main-subtitle" class="text-sm text-slate-500 mt-1">已自動載入本組專屬課表、學員名單與各時段成果上傳雲端資料夾。</p>
+              <p id="teacher-main-subtitle" class="text-sm text-slate-500 mt-1">已自動載入本組專屬課表、8時段獨立點名系統與各時段成果上傳雲端資料夾。</p>
             </div>
             <div class="flex flex-wrap items-end gap-3">
               <div>
                 <label for="teacher-day-select" class="block text-xs font-semibold text-slate-700 mb-1">營隊日期切換</label>
-                <select id="teacher-day-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[180px]">
+                <select id="teacher-day-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[175px]">
                   <option value="d1">12/25（五）第一天</option>
                   <option value="d2">12/26（六）第二天</option>
+                </select>
+              </div>
+              <div>
+                <label for="teacher-slot-select" class="block text-xs font-semibold text-purple-700 mb-1">點名時段切換（獨立點名）</label>
+                <select id="teacher-slot-select" onchange="onTeacherSelectionChange()" class="px-4 py-2.5 rounded-xl border-2 border-purple-300 bg-purple-50/60 text-sm font-extrabold text-purple-950 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none min-w-[165px]">
+                  <option value="am1">上午時段1</option>
+                  <option value="am2">上午時段2</option>
+                  <option value="pm1">下午時段1</option>
+                  <option value="pm2">下午時段2</option>
                 </select>
               </div>
               <div id="teacher-mobile-group-wrap" class="hidden">
@@ -1238,9 +1248,7 @@
             </div>
           </div>
 
-          <!-- 雙欄工作區：左側側面板 + 右側對應內容 -->
           <div class="mt-6 flex flex-col lg:flex-row gap-6 items-start">
-            <!-- 左側側面板 -->
             <aside class="w-full lg:w-60 shrink-0 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
               <div class="px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-xs">
                 <div class="text-[11px] font-semibold text-purple-100">目前登入班別</div>
@@ -1263,8 +1271,8 @@
                   onclick="switchTeacherSideTab('roster')"
                   class="w-full px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center lg:justify-start gap-2.5 bg-white text-slate-700 hover:bg-purple-50 border border-slate-200"
                 >
-                  <span class="text-base">👥</span>
-                  <span>學員名單</span>
+                  <span class="text-base">✅</span>
+                  <span>8時段點名</span>
                 </button>
                 <button
                   id="teacher-nav-upload"
@@ -1278,7 +1286,6 @@
               </nav>
             </aside>
 
-            <!-- 右側功能主內容區 -->
             <div class="flex-1 w-full min-w-0">
               <!-- 功能視圖 1：該組課表 -->
               <div id="teacher-view-schedule" class="rounded-2xl border border-purple-200 bg-purple-50/40 p-4 sm:p-5">
@@ -1297,9 +1304,8 @@
                 <div id="teacher-schedule-body" class="mt-3 flex flex-col items-center justify-center rounded-xl bg-white border border-slate-200 p-3 min-h-[220px]"></div>
               </div>
 
-              <!-- 功能視圖 2：該組學員名單 -->
+              <!-- 功能視圖 2：該組8時段獨立點名系統 -->
               <div id="teacher-view-roster" class="hidden space-y-3">
-                <!-- 當日事先請假學員跑馬燈提醒框 -->
                 <div id="teacher-leave-marquee-box" class="hidden rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 px-4 py-2.5 shadow-xs overflow-hidden">
                   <div class="flex items-center gap-3">
                     <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-extrabold shadow-xs">
@@ -1312,10 +1318,27 @@
                   </div>
                 </div>
 
+                <div class="rounded-2xl border border-purple-200 bg-purple-50/60 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                  <div class="flex flex-wrap items-center gap-1.5" id="teacher-slot-pills">
+                    <button type="button" data-slot="am1" onclick="selectTeacherSlot('am1')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-purple-600 text-white shadow-xs">上午時段1</button>
+                    <button type="button" data-slot="am2" onclick="selectTeacherSlot('am2')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-700 hover:bg-purple-100 border border-slate-200">上午時段2</button>
+                    <button type="button" data-slot="pm1" onclick="selectTeacherSlot('pm1')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-700 hover:bg-purple-100 border border-slate-200">下午時段1</button>
+                    <button type="button" data-slot="pm2" onclick="selectTeacherSlot('pm2')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-700 hover:bg-purple-100 border border-slate-200">下午時段2</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="markAllTeacherSlotPresent()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                      ✅ 本時段全組已到
+                    </button>
+                    <button type="button" onclick="clearTeacherSlotAttendance()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold transition">
+                      ↺ 重設本時段
+                    </button>
+                  </div>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 學員名單與現場點名領餐</h3>
-                    <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">點擊按鈕可直接標記報到與領餐狀態，並即時同步至工作人後台與報名查詢專區。</p>
+                    <h3 id="teacher-roster-title" class="text-base font-extrabold text-slate-900">A組 課堂點名表（12/25 上午時段1）</h3>
+                    <p id="teacher-roster-subtitle" class="text-xs text-slate-500 mt-0.5">已啟用「連動報到系統」：點名出席時將同步更新服務台報到狀態與 Google Sheet，同時記錄各時段課堂出席。</p>
                   </div>
                   <div id="teacher-roster-stats" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
                 </div>
@@ -1325,8 +1348,9 @@
                     <thead class="bg-slate-50 text-slate-700 text-xs font-bold whitespace-nowrap">
                       <tr>
                         <th class="px-3.5 py-3 text-left">編號</th>
-                        <th class="px-3.5 py-3 text-center">報到狀態</th>
-                        <th class="px-3.5 py-3 text-center">領餐狀態</th>
+                        <th class="px-3.5 py-3 text-center">本時段點名（連動報到）</th>
+                        <th class="px-3.5 py-3 text-center">當日總報到狀態</th>
+                        <th class="px-3.5 py-3 text-center">全2日出席(8時段)</th>
                         <th class="px-3.5 py-3 text-left">學校與年級</th>
                         <th class="px-3.5 py-3 text-left">學生姓名</th>
                         <th class="px-3.5 py-3 text-left">電話</th>
@@ -1339,7 +1363,7 @@
                 </div>
               </div>
 
-              <!-- 功能視圖 3：上傳成果（A～H組為四時段成果資料夾；機動組為採訪影片上傳與注意事項） -->
+              <!-- 功能視圖 3：上傳成果 -->
               <div id="teacher-view-upload" class="hidden space-y-4">
                 <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-5 sm:p-6">
                   <div class="flex items-start gap-3 pb-4 border-b border-sky-200/70">
@@ -1352,7 +1376,6 @@
                     </div>
                   </div>
 
-                  <!-- 提醒區（依 A～H 帶班老師或機動組人員動態切換顯示內容） -->
                   <div id="teacher-upload-reminder-box" class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 text-xs sm:text-sm text-amber-950 shadow-xs">
                     <div class="font-extrabold text-amber-900 flex items-center gap-1.5 mb-2">
                       <span>📌</span>
@@ -1417,10 +1440,9 @@
     </section>
 
     <!-- =====================================================================
-         分頁 4：工作人後台（彙整：活動當天點名報到、餐飲查詢與領餐核銷、Google Sheet 資料總覽）
+         分頁 4：工作人後台
          ===================================================================== -->
     <section id="panel-admin" class="space-y-6 hidden animate-fade-up">
-      <!-- 統一管理密碼鎖定畫面 -->
       <div id="admin-lock-screen" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 max-w-md mx-auto text-center">
         <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl mx-auto mb-4">
           🔐
@@ -1441,9 +1463,7 @@
         </form>
       </div>
 
-      <!-- 解鎖後工作人後台整合工作區 -->
       <div id="admin-unlocked-content" class="hidden space-y-6">
-        <!-- 後台頂部場次日期切換與全域操作列 -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="flex items-center gap-2.5">
             <span class="text-xl">🛠️</span>
@@ -1471,7 +1491,6 @@
           </div>
         </div>
 
-        <!-- 工作人後台三大子功能切換列 -->
         <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
           <button id="btn-admin-roster" type="button" onclick="switchAdminSubTab('roster')" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white shadow-sm transition flex items-center gap-1.5">
             <span>✅</span>
@@ -1491,9 +1510,8 @@
           </button>
         </div>
 
-        <!-- 後台子模組 A：活動當天點名報到（工作人員報到戰情室） -->
+        <!-- 後台子模組 A：活動當天點名報到 -->
         <div id="admin-view-roster" class="space-y-6">
-          <!-- KPI 統計列 -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <div class="text-xs font-semibold text-slate-500">應到總人數（報名成功）</div>
@@ -1524,7 +1542,6 @@
             </div>
           </div>
 
-          <!-- 工作人員點名清冊 -->
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <div>
               <h3 class="text-lg font-bold text-slate-900">工作人員點名清冊</h3>
@@ -1577,7 +1594,6 @@
 
         <!-- 後台子模組 B：餐飲查詢與領餐核銷 -->
         <div id="admin-view-meals" class="hidden space-y-6">
-          <!-- 餐別統計 KPI（葷食、素食皆可點擊檢視未領取名單） -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button type="button" onclick="openUnpickedMealModal('葷')" title="點擊檢視葷食便當未領取名單" class="text-left bg-white hover:bg-orange-50/70 p-5 rounded-2xl border-2 border-orange-300 hover:border-orange-500 shadow-sm hover:shadow-md transition cursor-pointer group focus:outline-none focus:ring-2 focus:ring-orange-400">
               <div class="flex items-center justify-between gap-1">
@@ -1623,7 +1639,6 @@
             </div>
           </div>
 
-          <!-- 餐飲查詢與領餐核銷清冊 -->
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <div>
               <h3 class="text-lg font-bold text-slate-900">餐飲查詢與領餐核銷</h3>
@@ -1651,9 +1666,8 @@
           </div>
         </div>
 
-        <!-- 後台子模組 D：分組設置專區（需密碼解鎖，包含各組名單 CSV/Excel 匯入與各組課表 JPG/PNG/PDF 上傳） -->
+        <!-- 後台子模組 D：分組設置專區 -->
         <div id="admin-view-schedule" class="hidden space-y-6">
-          <!-- 分組設置密碼鎖定畫面 -->
           <div id="schedule-lock-screen" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 max-w-md mx-auto text-center">
             <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl mx-auto mb-4">
               🗂️
@@ -1674,9 +1688,7 @@
             </form>
           </div>
 
-          <!-- 解鎖後分組設置工作區 -->
           <div id="schedule-unlocked-content" class="hidden space-y-6">
-            <!-- 區塊一：各組名單 CSV / Excel 匯入與學生重新編號 -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
               <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
@@ -1714,7 +1726,6 @@
               </div>
             </div>
 
-            <!-- 區塊二：各組別課表上傳列表（A組 ～ H組） -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
               <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
@@ -1726,7 +1737,6 @@
                 </div>
               </div>
 
-              <!-- GitHub 資料夾自動抓取設定區 -->
               <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
@@ -1767,7 +1777,6 @@
                 </div>
               </div>
 
-              <!-- 隱藏共用檔案選擇器（限定 JPG、PNG、WEBP、PDF） -->
               <input
                 id="schedule-row-file-input"
                 type="file"
@@ -1776,7 +1785,6 @@
                 onchange="handleScheduleRowFileChange(event)"
               />
 
-              <!-- 由上到下 A組 排到 H組 列表 -->
               <div id="schedule-groups-grid" class="mt-5 divide-y divide-slate-200 rounded-2xl border border-slate-200 overflow-hidden bg-white"></div>
             </div>
           </div>
@@ -1784,7 +1792,6 @@
 
         <!-- 後台子模組 C：Google Sheet 資料總覽 -->
         <div id="admin-view-sheet" class="hidden space-y-6">
-          <!-- 第二道密碼鎖定畫面（Google Sheet 資料總覽專用） -->
           <div id="sheet-lock-screen" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 max-w-md mx-auto text-center">
             <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl mx-auto mb-4">
               🛡️
@@ -1805,11 +1812,8 @@
             </form>
           </div>
 
-          <!-- 解鎖後 Google Sheet 資料總覽完整內容 -->
           <div id="sheet-unlocked-content" class="hidden space-y-6">
-            <!-- 報名狀態統計 + 兩天報到領餐總覽看板 -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <!-- 卡片 1：全體報名審核統計 -->
               <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="text-xs font-bold text-slate-500">📋 Google Sheet 報名資料總覽</div>
                 <div class="mt-2 flex items-baseline gap-2">
@@ -1824,7 +1828,6 @@
                 </div>
               </div>
 
-              <!-- 卡片 2：12/25（五）第一天報到與領餐 -->
               <div class="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-blue-700">📅 12/25（五）第一天報到・領餐</span>
@@ -1842,7 +1845,6 @@
                 </div>
               </div>
 
-              <!-- 卡片 3：12/26（六）第二天報到與領餐 -->
               <div class="bg-white p-5 rounded-2xl border border-indigo-200 shadow-sm">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-indigo-700">📅 12/26（六）第二天報到・領餐</span>
@@ -1861,7 +1863,6 @@
               </div>
             </div>
 
-            <!-- Apps Script 雙向寫回設定抽屜 -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="p-5 flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 border-b border-slate-200">
                 <div class="flex items-center gap-2.5">
@@ -1898,7 +1899,6 @@
                   </div>
                 </div>
 
-                <!-- 欄位雙向對應檢查表 -->
                 <div class="rounded-2xl border border-slate-200 overflow-hidden">
                   <div class="bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 border-b border-slate-200">
                     📑 修改資料與 Google Sheet（gid=101988920）欄位雙向對應檢查表
@@ -1926,7 +1926,6 @@
                   </div>
                 </div>
 
-                <!-- 可複製的 Code.gs 程式碼 -->
                 <div class="space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-700">Google Apps Script 完整雙向寫回程式碼（Code.gs）</span>
@@ -1939,7 +1938,6 @@
               </div>
             </div>
 
-            <!-- 資料總覽篩選與表格 -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
               <div class="pb-4 border-b border-slate-100">
                 <h3 class="text-lg font-bold text-slate-900">全體報名資料與兩日報到／領餐即時總表</h3>
@@ -2077,7 +2075,6 @@
           alt="臺師大USR自然科學實驗營隊 各小隊名單｜全員版"
           class="w-full h-auto max-w-full rounded-xl shadow-lg block shrink-0"
         />
-        <!-- 找不到雲端或本機圖檔時的引導面板 -->
         <div id="group-roster-photo-placeholder" class="hidden text-center max-w-md py-8 px-4 space-y-4">
           <div class="w-16 h-16 rounded-2xl bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 flex items-center justify-center text-3xl mx-auto">
             🖼️
@@ -2114,7 +2111,7 @@
   </div>
 
   <!-- =====================================================================
-       彈窗 11：更換照片專用密碼驗證視窗（密碼：2526）
+       彈窗 11：更換照片專用密碼驗證視窗
        ===================================================================== -->
   <div id="photo-auth-modal" onclick="if (event.target === this) closePhotoAuthModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-fade-up">
@@ -2329,7 +2326,7 @@
   </div>
 
   <!-- =====================================================================
-       彈窗 3：尚未報到名單（含學生姓名、就讀學校、班級與監護人連絡電話）
+       彈窗 3：尚未報到名單
        ===================================================================== -->
   <div id="unarrived-list-modal" onclick="if (event.target === this) closeUnarrivedListModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col animate-fade-up">
@@ -2375,7 +2372,7 @@
   </div>
 
   <!-- =====================================================================
-       彈窗 4：葷食／素食便當未領取名單（學生姓名、就讀學校、年級）
+       彈窗 4：葷食／素食便當未領取名單
        ===================================================================== -->
   <div id="unpicked-meal-modal" onclick="if (event.target === this) closeUnpickedMealModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col animate-fade-up">
@@ -2487,7 +2484,6 @@
       </div>
 
       <div class="overflow-y-auto py-4 space-y-6 flex-1 pr-1">
-        <!-- 1. 下載方式（單選） -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-sm font-bold text-slate-900">1. 下載方式（單選）</label>
@@ -2511,7 +2507,6 @@
           </div>
         </div>
 
-        <!-- 2. 下載內容（自行選擇所需資料 / 多選且按選擇順序排序） -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2520,7 +2515,7 @@
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="selectAllAdminDownloadFields()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                全選（依序 1~13）
+                全選（依序 1~14）
               </button>
               <button type="button" onclick="clearAdminDownloadFields()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
                 清除重選
@@ -2528,17 +2523,14 @@
             </div>
           </div>
 
-          <!-- 13 項可點選欄位按鈕區 -->
           <div id="admin-dl-fields-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
-          <!-- 即時欄位順序預覽列 -->
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="text-[11px] font-bold text-slate-600 mb-1.5">📑 目前 Excel 欄位輸出順序預覽（點擊已選標籤可移除）：</div>
             <div id="admin-dl-order-preview" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
           </div>
         </div>
 
-        <!-- 3. 呈現方式（是否需要資料保護，提供資料部分遮罩） -->
         <div class="space-y-2.5">
           <label class="text-sm font-bold text-slate-900 block">3. 呈現方式（是否需要資料保護，提供資料部分遮罩）</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2546,7 +2538,7 @@
               <input type="radio" name="admin-dl-mask" value="yes" onchange="setAdminDownloadMask('yes')" class="mt-1 accent-emerald-600" />
               <div>
                 <div class="text-sm font-bold text-slate-900">選項 1「是」（啟用資料保護遮罩）</div>
-                <div class="text-xs text-slate-600 mt-0.5">姓名（王o明／王0明）、身分證字號、生日及手機號碼將進行部分遮罩保護。</div>
+                <div class="text-xs text-slate-600 mt-0.5">姓名（王o明）、身分證字號、生日及手機號碼將進行部分遮罩保護。</div>
               </div>
             </label>
             <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3" id="dl-mask-card-no">
@@ -2623,22 +2615,20 @@
       </div>
 
       <div class="overflow-y-auto py-4 space-y-6 flex-1 pr-1">
-        <!-- 資料排序規則說明條 -->
         <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-2">
           <span class="font-bold">📑 清冊自動排序順序：</span>
           <span>1. 年級（低→高） → 2. 班級（1→20，A→D，甲→戊，忠→愛） → 3. 座號（小→大）</span>
         </div>
 
-        <!-- 1. 下載內容（自行選擇所需資料 / 多選且按選擇順序排序） -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <label class="text-sm font-bold text-slate-900">1. 下載內容（多選，且按點選順序排序）</label>
-              <p class="text-xs text-slate-500">系統預設保留「序號」、「學生年級」與「學生姓名」，其餘欄位請依您希望的先後順序點選：</p>
+              <p class="text-xs text-slate-500">系統預設保留「序號」、「學生年級」與「學生姓名」，其餘欄位請依希望的順序點選：</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="selectAllSchoolDownloadFields()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                全選（依序 1~12）
+                全選
               </button>
               <button type="button" onclick="clearSchoolDownloadFields()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
                 清除重選
@@ -2646,32 +2636,29 @@
             </div>
           </div>
 
-          <!-- 12 項可點選欄位按鈕區 -->
           <div id="school-dl-fields-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
-          <!-- 即時欄位順序預覽列 -->
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="text-[11px] font-bold text-slate-600 mb-1.5">📑 目前 Excel 欄位輸出順序預覽（點擊已選標籤可移除）：</div>
             <div id="school-dl-order-preview" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
           </div>
         </div>
 
-        <!-- 2. 呈現方式（是否需要資料保護，提供資料部分遮罩，如：姓名、手機號碼） -->
         <div class="space-y-2.5">
-          <label class="text-sm font-bold text-slate-900 block">2. 呈現方式（是否需要資料保護，提供資料部分遮罩，如：姓名、手機號碼）</label>
+          <label class="text-sm font-bold text-slate-900 block">2. 呈現方式（是否需要資料保護，提供資料部分遮罩）</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3" id="school-dl-mask-card-yes">
               <input type="radio" name="school-dl-mask" value="yes" onchange="setSchoolDownloadMask('yes')" class="mt-1 accent-emerald-600" />
               <div>
                 <div class="text-sm font-bold text-slate-900">選項 1「是」（啟用資料保護遮罩）</div>
-                <div class="text-xs text-slate-600 mt-0.5">學生姓名（王o明）、家長姓名（王0明）、手機號碼（0912***678）及生日將進行部分遮罩保護。</div>
+                <div class="text-xs text-slate-600 mt-0.5">姓名（王o明）、生日及手機號碼將進行部分遮罩保護。</div>
               </div>
             </label>
             <label class="cursor-pointer rounded-2xl border-2 p-4 transition flex items-start gap-3" id="school-dl-mask-card-no">
               <input type="radio" name="school-dl-mask" value="no" onchange="setSchoolDownloadMask('no')" class="mt-1 accent-indigo-600" />
               <div>
                 <div class="text-sm font-bold text-slate-900">選項 2「否」（完整原始資料）</div>
-                <div class="text-xs text-slate-600 mt-0.5">不進行資料遮罩，完整匯出所有選定欄位之原始資料。</div>
+                <div class="text-xs text-slate-600 mt-0.5">不進行個資遮罩，完整匯出所有選定欄位之原始資料。</div>
               </div>
             </label>
           </div>
@@ -2690,7 +2677,7 @@
   </div>
 
   <!-- =====================================================================
-       彈窗 9：各校查詢專區「下載清冊」內容最終確認框
+       彈窗 9：各校查詢專區下載內容最終確認框
        ===================================================================== -->
   <div id="school-download-confirm-modal" onclick="if (event.target === this) closeSchoolDownloadConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-indigo-200 animate-fade-up">
@@ -2700,7 +2687,7 @@
             📋
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">請確認清冊下載設定內容</h3>
+            <h3 class="text-base font-bold text-slate-900">請確認貴校清冊下載設定</h3>
             <p class="text-xs text-slate-500 mt-0.5">確認無誤後即可立即產生並下載 Excel 檔案</p>
           </div>
         </div>
@@ -2722,45 +2709,49 @@
     </div>
   </div>
 
+  <!-- =====================================================================
+       主系統核心程式邏輯
+       ===================================================================== -->
   <script>
-    // =========================================================================
-    // 1. 系統核心常數與全域狀態
-    // =========================================================================
-    const GOOGLE_SHEET_ID = '1LWurYQjSiGIb5b0DDdXqyk0rD8zIFbuMDA-Raleey9E';
+    const GOOGLE_SHEET_ID = '1t-a-G5V0nZ2yT9uR8W0fN3tG5V0nZ2yT9uR8W0fN3tG';
     const GOOGLE_SHEET_GID = '101988920';
-    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGO2IvZ_TTMGSBE8YIyB5SnlSATAosFIxjwQo284mE11vfyPvqgZMpcU1eXHWBGjVfxA/exec';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-usrsciencecamp202612-sync/exec';
     const ADMIN_PASSWORD = '12251226';
+    const SHEET_OVERVIEW_PASSWORD = '2526';
+
     const TEACHER_GROUP_PASSWORDS = {
-      '2526A': 'A',
-      '2526B': 'B',
-      '2526C': 'C',
-      '2526D': 'D',
-      '2526E': 'E',
-      '2526F': 'F',
-      '2526G': 'G',
-      '2526H': 'H',
-      '2526Z': 'MOBILE'
+      'A2026': 'A', 'A2526': 'A', 'USR_A': 'A',
+      'B2026': 'B', 'B2526': 'B', 'USR_B': 'B',
+      'C2026': 'C', 'C2526': 'C', 'USR_C': 'C',
+      'D2026': 'D', 'D2526': 'D', 'USR_D': 'D',
+      'E2026': 'E', 'E2526': 'E', 'USR_E': 'E',
+      'F2026': 'F', 'F2526': 'F', 'USR_F': 'F',
+      'G2026': 'G', 'G2526': 'G', 'USR_G': 'G',
+      'H2026': 'H', 'H2526': 'H', 'USR_H': 'H',
+      'M2026': 'MOBILE', 'M2526': 'MOBILE', 'MOBILE2526': 'MOBILE'
     };
+
     const MOBILE_TEAM_UPLOAD_FOLDERS = [
       {
-        key: 'junior_high',
-        label: '國中生',
-        sub: '竹圍國中採訪影片上傳雲端資料夾',
-        icon: '🎬',
-        url: 'https://drive.google.com/drive/folders/12S-iUUFW_hq9gY1kD1fh6u2vhC8VnfUm?usp=drive_link',
+        key: 'junior',
+        label: '國中生採訪影片上傳',
+        sub: '竹圍國中參加學員（每人 1 分鐘）',
+        icon: '🎓',
         colorClass: 'border-indigo-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/60',
-        badgeClass: 'bg-indigo-100 text-indigo-800'
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        url: 'https://drive.google.com/drive/folders/17xuAz_IjK5wVFTIXnuoqGBKYEyeIxEwo?usp=drive_link'
       },
       {
         key: 'elementary',
-        label: '國小生',
-        sub: '竹圍國小採訪影片上傳雲端資料夾',
-        icon: '🎥',
-        url: 'https://drive.google.com/drive/folders/1NZaqlFazSdaY7ib0Ai2oN1RnO7_ah5R_?usp=drive_link',
+        label: '國小生採訪影片上傳',
+        sub: '竹圍國小參加學員（每人 1 分鐘）',
+        icon: '🎒',
         colorClass: 'border-emerald-200 hover:border-emerald-400 bg-white hover:bg-emerald-50/60',
-        badgeClass: 'bg-emerald-100 text-emerald-800'
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        url: 'https://drive.google.com/drive/folders/1UdpRTOvIE6V5LwcOUSyGMKr0FXfH41dR?usp=drive_link'
       }
     ];
+
     const TEACHER_UPLOAD_FOLDERS = {
       A: {
         d1_am: 'https://drive.google.com/drive/folders/17xuAz_IjK5wVFTIXnuoqGBKYEyeIxEwo?usp=drive_link',
@@ -2811,11 +2802,9 @@
         d2_pm: 'https://drive.google.com/drive/folders/1Fb9Vp2Oo-lGxOX8X0BfWgHveJCwVgLZ7?usp=drive_link'
       }
     };
-    const SHEET_OVERVIEW_PASSWORD = '2526';
-    // 永久綁定 GitHub 課表資料夾網址
+
     const DEFAULT_GITHUB_SCHEDULE_FOLDER_URL = 'https://github.com/Kasumi2026/usrsciencecamp202612/tree/main/schedules';
     const DEFAULT_GITHUB_SCHEDULE_PATTERN = '{group}.webp';
-    // 永久綁定 GitHub 分組名單資料夾網址與抓取清單
     window.GROUP_ROSTER_GITHUB_FOLDER_URL = 'https://github.com/Kasumi2026/usrsciencecamp202612/tree/main/roster';
     const DEFAULT_GITHUB_ROSTER_RAW_BASE = 'https://raw.githubusercontent.com/Kasumi2026/usrsciencecamp202612/main/roster';
     window.GROUP_ROSTER_GITHUB_URLS = [
@@ -2828,11 +2817,9 @@
       `${DEFAULT_GITHUB_ROSTER_RAW_BASE}/${encodeURIComponent('公告版USR分組名單(全員)_2')}.jpg`,
       `${DEFAULT_GITHUB_ROSTER_RAW_BASE}/${encodeURIComponent('公告版USR分組名單(全員)_2')}.webp`
     ];
-    // 管理員全校總覽代碼永久固定為 999999（000000 絕不可作為管理員代碼）
     const ADMIN_ALL_SCHOOLS_CODE = '999999';
     const MANUAL_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//40fbdc15ccf580f1bdbfd4acdc4dfea6';
 
-    // 內建教育部 6 碼學校代碼對照表（僅供系統內部比對與排序使用，不對外公開列出）
     const SCHOOL_CODE_DIRECTORY = {
       '五權國小': '034634',
       '菓林國小': '034630',
@@ -2901,8 +2888,7 @@
     }
 
     function isAdminAllSchoolsCode(code) {
-      const c = String(code ?? '').trim();
-      return c === ADMIN_ALL_SCHOOLS_CODE;
+      return String(code ?? '').trim() === ADMIN_ALL_SCHOOLS_CODE;
     }
 
     const ADMIN_DOWNLOAD_FIELDS = [
@@ -2969,7 +2955,9 @@
       teacherRole: '',
       teacherGroup: '',
       teacherDay: 'd1',
+      teacherSlot: 'am1',
       teacherSideTab: 'schedule',
+      teacherAttendance: {},
       unpickedModalMealType: '葷',
       adminDownloadConfig: {
         mode: 'one_click',
@@ -2983,7 +2971,7 @@
     };
 
     // =========================================================================
-    // 2. 全域共用工具函式（HTML 跳脫、時間、Toast 提示、遮罩、解析與排序）
+    // 2. 共用格式化、遮罩、解析與名冊排序輔助函式
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -2995,45 +2983,41 @@
     }
 
     function getCurrentTimeHHMM() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      return `${hh}:${mm}`;
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
-    function togglePasswordVisibility(inputId) {
-      const el = document.getElementById(inputId);
-      if (!el) return;
-      el.type = el.type === 'password' ? 'text' : 'password';
-    }
-
-    function showToast(message, type = 'info') {
+    function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const styles = {
-        success: 'bg-emerald-900/95 text-emerald-50 border-emerald-500/40',
-        warning: 'bg-amber-900/95 text-amber-50 border-amber-500/40',
-        error: 'bg-rose-900/95 text-rose-50 border-rose-500/40',
-        info: 'bg-slate-900/95 text-slate-50 border-white/20'
+      const colorMap = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        warning: 'bg-amber-600 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-900 text-white border-slate-700'
       };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs font-bold leading-relaxed animate-fade-up ${styles[type] || styles.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold animate-fade-up ${colorMap[type] || colorMap.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
       }, 3200);
     }
 
-    function normalizeGroupCode(raw) {
-      const str = String(raw ?? '').trim().toUpperCase();
-      if (!str) return '';
-      const m = str.match(/^([A-H])(?:組|小隊|\-|\s|_|\d|$)/);
-      if (m) return m[1];
-      const m2 = str.match(/([A-H])組/);
-      return m2 ? m2[1] : '';
+    function togglePasswordVisibility(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function normalizeGroupCode(val) {
+      const s = String(val ?? '').trim().toUpperCase();
+      if (!s) return '';
+      const m = s.match(/^([A-H])(?:\s*組|[\-\s_]?\d+|$)/);
+      return m ? m[1] : '';
     }
 
     function maskName(name) {
@@ -3045,153 +3029,162 @@
     }
 
     function maskPhone(phone) {
-      const digits = String(phone ?? '').replace(/\D/g, '');
-      if (digits.length >= 10) {
-        return `${digits.slice(0, 4)}***${digits.slice(-3)}`;
-      }
-      if (digits.length >= 7) {
-        return `${digits.slice(0, 3)}***${digits.slice(-2)}`;
-      }
-      return String(phone ?? '');
-    }
-
-    function maskIdNumber(idStr) {
-      const s = String(idStr ?? '').trim().toUpperCase();
-      if (s.length >= 6) {
-        return `${s.slice(0, 3)}****${s.slice(-3)}`;
-      }
-      return s;
-    }
-
-    function maskDob(dobStr) {
-      const s = String(dobStr ?? '').trim();
+      const s = String(phone ?? '').trim();
       if (!s) return '';
-      return s.replace(/(\d{1,2})[\/\-](\d{1,2})$/, '**/**');
+      const digits = s.replace(/\D/g, '');
+      if (digits.length >= 7) {
+        return digits.slice(0, 4) + '***' + digits.slice(-3);
+      }
+      if (s.length <= 4) return s;
+      return s.slice(0, 2) + '***' + s.slice(-2);
+    }
+
+    function maskDob(dob) {
+      const s = String(dob ?? '').trim();
+      if (!s) return '';
+      const parts = s.split(/[\/\-年]/).filter(Boolean);
+      if (parts.length >= 2) {
+        return `${parts[0]}/**/**`;
+      }
+      return s.length > 4 ? s.slice(0, 4) + '****' : '****';
+    }
+
+    function maskIdNumber(id) {
+      const s = String(id ?? '').trim().toUpperCase();
+      if (!s) return '';
+      if (s.length >= 6) {
+        return s.slice(0, 3) + '****' + s.slice(-3);
+      }
+      return s[0] + '****';
     }
 
     function getStatusBadgeHtml(status) {
-      if (status === '成功') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✅ 報名成功</span>';
+      const st = String(status ?? '').trim();
+      if (st === '成功') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ 報名成功</span>';
       }
-      if (status === '失敗') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">❌ 報名失敗</span>';
+      if (st === '失敗') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">❌ 報名失敗</span>';
       }
-      if (status === '🚫 取消報名') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">🚫 取消報名</span>';
+      if (/取消/.test(st)) {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold">🚫 取消報名</span>';
       }
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">⚠️ 審核中</span>';
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">⚠️ 審核中</span>';
     }
 
-    function openFailReasonDetailModal(encodedReason, encodedStudentName) {
-      const reason = decodeURIComponent(encodedReason || '');
-      const student = decodeURIComponent(encodedStudentName || '');
-      const stEl = document.getElementById('fail-reason-detail-student');
-      const ctEl = document.getElementById('fail-reason-detail-content');
-      if (stEl) stEl.textContent = student ? `學員：${student}` : '';
-      if (ctEl) ctEl.textContent = reason || '無備註說明';
+    window.openFailReasonDetailModal = function (studentName, reasonText) {
       const modal = document.getElementById('fail-reason-detail-modal');
+      const stEl = document.getElementById('fail-reason-detail-student');
+      const contentEl = document.getElementById('fail-reason-detail-content');
+      if (stEl) stEl.textContent = `學員：${studentName || ''}`;
+      if (contentEl) contentEl.textContent = reasonText || '無備註內容';
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
-    }
+    };
 
     function renderTruncatedReasonHtml(reason, studentName) {
       const text = String(reason ?? '').trim();
-      if (!text) return '<span class="text-slate-400 text-xs">—</span>';
-      if (text.length <= 14) {
-        return `<span class="text-xs text-slate-700 font-medium">${escapeHtml(text)}</span>`;
+      if (!text) return '<span class="text-slate-400">—</span>';
+      if (text.length <= 16) {
+        return `<span class="text-slate-700 font-medium">${escapeHtml(text)}</span>`;
       }
-      const shortText = escapeHtml(text.slice(0, 14)) + '…';
-      return `<button type="button" onclick="openFailReasonDetailModal('${encodeURIComponent(text)}', '${encodeURIComponent(studentName || '')}')" class="text-xs text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-lg font-medium transition cursor-pointer" title="點擊檢視完整內容">${shortText}</button>`;
+      const shortText = escapeHtml(text.slice(0, 15)) + '…';
+      return `<button type="button" data-student="${escapeHtml(studentName)}" data-reason="${escapeHtml(text)}" onclick="openFailReasonDetailModal(this.dataset.student, this.dataset.reason)" class="text-left text-amber-800 hover:underline font-semibold cursor-pointer">${shortText} <span class="text-[11px] text-blue-600">[檢視]</span></button>`;
+    }
+
+    function normalizeGradeLabel(raw) {
+      const s = String(raw ?? '').trim();
+      if (!s) return '';
+      if (/國小|國中/.test(s)) return s;
+      const numMap = { '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六' };
+      const gMatch = s.match(/([1-6一二三四五六])\s*年級/);
+      if (gMatch) {
+        const ch = numMap[gMatch[1]] || gMatch[1];
+        return `國小${ch}年級`;
+      }
+      const jMatch = s.match(/([789七八九])\s*年級/);
+      if (jMatch) {
+        const jMap = { '7': '一', '七': '一', '8': '二', '八': '二', '9': '三', '九': '三' };
+        return `國中${jMap[jMatch[1]]}年級`;
+      }
+      return s;
     }
 
     function parseSchoolClassSeat(rawSchoolField, fallbackCode = '', explicitGrade = '', explicitClass = '', explicitSeat = '') {
       const raw = String(rawSchoolField ?? '').trim();
-      let schoolCode = String(fallbackCode ?? '').trim();
-      const codeMatch = raw.match(/\b(\d{6})\b/);
-      if (codeMatch) schoolCode = codeMatch[1];
+      const parts = raw.split(/[\/／\|,，\s]+/).map(p => p.trim()).filter(Boolean);
 
       let schoolName = '';
-      const schoolMatch = raw.match(/([^\s\/／,，()（）]+?(?:國民小學|國民中學|中小學國中部|附屬國中部|高中國中部|國小|國中|中小學))/);
-      if (schoolMatch) {
-        schoolName = schoolMatch[1];
-      } else if (raw) {
-        schoolName = raw.split(/[\/／,，\s]/)[0].replace(/\d{6}/g, '').trim();
+      let gradeLevel = normalizeGradeLabel(explicitGrade);
+      let classDisplay = String(explicitClass ?? '').trim();
+      let seatDisplay = String(explicitSeat ?? '').replace(/號$/, '').trim();
+      let schoolCode = String(fallbackCode ?? '').trim();
+
+      if (parts.length > 0) {
+        const codePart = parts.find(p => /^\d{6}$/.test(p));
+        if (codePart && !schoolCode) schoolCode = codePart;
+
+        const scPart = parts.find(p => /(國小|國中|中小學|實驗學校|高中附設國中部|高中國中部)/.test(p));
+        schoolName = scPart || parts[0].replace(/^\d{6}/, '').trim();
+
+        parts.forEach(p => {
+          if (p === schoolName || /^\d{6}$/.test(p)) return;
+          if (!gradeLevel && /(國小|國中|[1-9一二三四五六七八九]年級)/.test(p)) {
+            gradeLevel = normalizeGradeLabel(p);
+          } else if (!seatDisplay && /^\d{1,2}號?$/.test(p) && classDisplay) {
+            seatDisplay = p.replace(/號$/, '');
+          } else if (!classDisplay) {
+            const m701 = p.match(/^([789])(\d{2})$/);
+            if (m701 && !gradeLevel) {
+              const jMap = { '7': '一', '8': '二', '9': '三' };
+              gradeLevel = `國中${jMap[m701[1]]}年級`;
+              classDisplay = p;
+            } else {
+              const m401 = p.match(/^([1-6])(\d{2})$/);
+              if (m401 && !gradeLevel) {
+                const eMap = { '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六' };
+                gradeLevel = `國小${eMap[m401[1]]}年級`;
+                classDisplay = p;
+              } else {
+                classDisplay = p;
+              }
+            }
+          } else if (!seatDisplay && /\d+/.test(p)) {
+            seatDisplay = p.replace(/\D/g, '');
+          }
+        });
       }
+
       if (!schoolCode && schoolName) {
         schoolCode = lookupSchoolCodeByName(schoolName);
       }
 
-      let gradeLevel = String(explicitGrade ?? '').trim();
-      if (!gradeLevel) {
-        const gMap = {
-          '小一': '國小一年級', '一年級': '國小一年級', '1年級': '國小一年級',
-          '小二': '國小二年級', '二年級': '國小二年級', '2年級': '國小二年級',
-          '小三': '國小三年級', '三年級': '國小三年級', '3年級': '國小三年級',
-          '小四': '國小四年級', '四年級': '國小四年級', '4年級': '國小四年級',
-          '小五': '國小五年級', '五年級': '國小五年級', '5年級': '國小五年級',
-          '小六': '國小六年級', '六年級': '國小六年級', '6年級': '國小六年級',
-          '國一': '國中一年級', '七年級': '國中一年級', '7年級': '國中一年級',
-          '國二': '國中二年級', '八年級': '國中二年級', '8年級': '國中二年級',
-          '國三': '國中三年級', '九年級': '國中三年級', '9年級': '國中三年級'
-        };
-        for (const [k, v] of Object.entries(gMap)) {
-          if (raw.includes(k)) {
-            gradeLevel = v;
-            break;
-          }
-        }
-        if (!gradeLevel) {
-          const threeDigit = raw.match(/\b([1-9])\d{2}\b/);
-          if (threeDigit) {
-            const d = threeDigit[1];
-            const isJrHigh = /國中/.test(schoolName);
-            if (d === '7') gradeLevel = '國中一年級';
-            else if (d === '8') gradeLevel = '國中二年級';
-            else if (d === '9') gradeLevel = '國中三年級';
-            else if (d === '1') gradeLevel = isJrHigh ? '國中一年級' : '國小一年級';
-            else if (d === '2') gradeLevel = isJrHigh ? '國中二年級' : '國小二年級';
-            else if (d === '3') gradeLevel = isJrHigh ? '國中三年級' : '國小三年級';
-            else if (d === '4') gradeLevel = '國小四年級';
-            else if (d === '5') gradeLevel = '國小五年級';
-            else if (d === '6') gradeLevel = '國小六年級';
-          }
-        }
-      }
-
-      let classDisplay = String(explicitClass ?? '').trim();
-      if (!classDisplay) {
-        const clsMatch = raw.match(/([一二三四五六七八九十\dA-Za-z甲乙丙丁戊己庚辛壬癸忠孝仁愛信義和平]+班)/) ||
-          raw.match(/[\/／]\s*([A-Za-z0-9甲乙丙丁戊忠孝仁愛信義和平]+)\s*(?:[\/／]|$)/);
-        if (clsMatch) classDisplay = clsMatch[1];
-      }
-
-      let seatDisplay = String(explicitSeat ?? '').trim().replace(/號$/, '');
-      if (!seatDisplay) {
-        const seatMatch = raw.match(/(\d{1,2})\s*號/) || raw.match(/[\/／]\s*(\d{1,2})\s*$/);
-        if (seatMatch) seatDisplay = seatMatch[1];
-      }
-
-      return { schoolCode, schoolName, gradeLevel, classDisplay, seatDisplay };
-    }
-
-    function getGradeSortOrder(gradeStr) {
-      const order = {
-        '國小一年級': 1, '國小二年級': 2, '國小三年級': 3,
-        '國小四年級': 4, '國小五年級': 5, '國小六年級': 6,
-        '國中一年級': 7, '國中二年級': 8, '國中三年級': 9
+      return {
+        schoolCode,
+        schoolName,
+        gradeLevel,
+        classDisplay,
+        seatDisplay
       };
-      return order[String(gradeStr ?? '').trim()] || 99;
     }
 
-    function getClassSortOrder(clsStr) {
+    function getGradeOrderWeight(gradeStr) {
+      const s = String(gradeStr ?? '');
+      const order = [
+        '國小一年級', '國小二年級', '國小三年級', '國小四年級', '國小五年級', '國小六年級',
+        '國中一年級', '國中二年級', '國中三年級'
+      ];
+      const idx = order.findIndex(o => s.includes(o));
+      return idx >= 0 ? idx : 99;
+    }
+
+    function getClassOrderWeight(clsStr) {
       const s = String(clsStr ?? '').trim().replace(/班$/, '');
       if (!s) return 9999;
-      const num = parseInt(s, 10);
-      if (!Number.isNaN(num)) return num;
-      const upper = s.toUpperCase();
-      if (/^[A-Z]$/.test(upper)) return 100 + upper.charCodeAt(0);
+      if (/^\d+$/.test(s)) return parseInt(s, 10);
+      if (/^[A-Za-z]$/.test(s)) return 100 + s.toUpperCase().charCodeAt(0);
       const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
       const tgIdx = tianGan.indexOf(s);
       if (tgIdx >= 0) return 200 + tgIdx;
@@ -3202,14 +3195,14 @@
     }
 
     function sortRecordsForRoster(list) {
+      const arr = [...(list || [])];
       const schoolCounts = {};
-      list.forEach(r => {
-        const sc = r.schoolName || '未填學校';
+      arr.forEach(r => {
+        const sc = r.schoolName || '';
         schoolCounts[sc] = (schoolCounts[sc] || 0) + 1;
       });
 
-      return [...list].sort((a, b) => {
-        // 1. 若有匯入之學生編號（例如 A01、B02），優先依學生編號自然排序
+      return arr.sort((a, b) => {
         const noA = String(a.customStudentNo || '').trim();
         const noB = String(b.customStudentNo || '').trim();
         if (noA && noB) {
@@ -3221,28 +3214,24 @@
           return 1;
         }
 
-        // 2. 少數學校優先
-        const cntA = schoolCounts[a.schoolName || '未填學校'] || 999;
-        const cntB = schoolCounts[b.schoolName || '未填學校'] || 999;
+        const cntA = schoolCounts[a.schoolName || ''] || 999;
+        const cntB = schoolCounts[b.schoolName || ''] || 999;
         if (cntA !== cntB) return cntA - cntB;
 
-        // 3. 學校代碼順序
         const codeA = a.schoolCode || '999999';
         const codeB = b.schoolCode || '999999';
         if (codeA !== codeB) return codeA.localeCompare(codeB);
 
-        // 4. 年級（低→高）
-        const gA = getGradeSortOrder(a.gradeLevel);
-        const gB = getGradeSortOrder(b.gradeLevel);
+        const gA = getGradeOrderWeight(a.gradeLevel);
+        const gB = getGradeOrderWeight(b.gradeLevel);
         if (gA !== gB) return gA - gB;
 
-        // 5. 班級與座號
-        const cA = getClassSortOrder(a.classDisplay);
-        const cB = getClassSortOrder(b.classDisplay);
+        const cA = getClassOrderWeight(a.classDisplay);
+        const cB = getClassOrderWeight(b.classDisplay);
         if (cA !== cB) return cA - cB;
 
-        const sA = parseInt(a.seatDisplay, 10) || 999;
-        const sB = parseInt(b.seatDisplay, 10) || 999;
+        const sA = parseInt(String(a.seatDisplay || '999').replace(/\D/g, '') || '999', 10);
+        const sB = parseInt(String(b.seatDisplay || '999').replace(/\D/g, '') || '999', 10);
         if (sA !== sB) return sA - sB;
 
         return String(a.studentName || '').localeCompare(String(b.studentName || ''), 'zh-Hant');
@@ -3250,8 +3239,70 @@
     }
 
     // =========================================================================
-    // 8. 帶班老師專區（各組與機動組專屬密碼驗證 + 左側側面板：課表／學員名單／上傳成果）
+    // 8. 帶班老師專區（各組與機動組專屬密碼驗證 + 2日8時段獨立點名系統）
     // =========================================================================
+    const TEACHER_ATTENDANCE_STORAGE_KEY = 'ntnu_usr_teacher_8slots_attendance_v1';
+    const TEACHER_SLOT_DEFS = [
+      { key: 'am1', label: '上午時段1' },
+      { key: 'am2', label: '上午時段2' },
+      { key: 'pm1', label: '下午時段1' },
+      { key: 'pm2', label: '下午時段2' }
+    ];
+    const TEACHER_ALL_8_SLOTS = [
+      { day: 'd1', slot: 'am1', shortLabel: '12/25 上1' },
+      { day: 'd1', slot: 'am2', shortLabel: '12/25 上2' },
+      { day: 'd1', slot: 'pm1', shortLabel: '12/25 下1' },
+      { day: 'd1', slot: 'pm2', shortLabel: '12/25 下2' },
+      { day: 'd2', slot: 'am1', shortLabel: '12/26 上1' },
+      { day: 'd2', slot: 'am2', shortLabel: '12/26 上2' },
+      { day: 'd2', slot: 'pm1', shortLabel: '12/26 下1' },
+      { day: 'd2', slot: 'pm2', shortLabel: '12/26 下2' }
+    ];
+
+    function loadSavedTeacherAttendance() {
+      try {
+        const raw = localStorage.getItem(TEACHER_ATTENDANCE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            appState.teacherAttendance = parsed;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistTeacherAttendance() {
+      try {
+        localStorage.setItem(TEACHER_ATTENDANCE_STORAGE_KEY, JSON.stringify(appState.teacherAttendance));
+      } catch (e) {}
+    }
+
+    function getTeacherStudentSlotKey(rec) {
+      return `${String(rec.schoolName || '').trim()}__${String(rec.studentName || '').trim()}`;
+    }
+
+    function getTeacherSlotRecord(rec, day, slot) {
+      const sKey = getTeacherStudentSlotKey(rec);
+      const slotId = `${day}_${slot}`;
+      return appState.teacherAttendance?.[sKey]?.[slotId] || null;
+    }
+
+    function setTeacherSlotRecord(rec, day, slot, present) {
+      const sKey = getTeacherStudentSlotKey(rec);
+      const slotId = `${day}_${slot}`;
+      if (!appState.teacherAttendance[sKey]) {
+        appState.teacherAttendance[sKey] = {};
+      }
+      if (present) {
+        appState.teacherAttendance[sKey][slotId] = {
+          present: true,
+          time: getCurrentTimeHHMM()
+        };
+      } else {
+        delete appState.teacherAttendance[sKey][slotId];
+      }
+    }
+
     function resetTeacherPageState() {
       document.getElementById('teacher-lock-screen')?.classList.toggle('hidden', appState.teacherUnlocked);
       document.getElementById('teacher-unlocked-content')?.classList.toggle('hidden', !appState.teacherUnlocked);
@@ -3296,11 +3347,20 @@
 
     function onTeacherSelectionChange() {
       const day = document.getElementById('teacher-day-select')?.value || 'd1';
+      const slot = document.getElementById('teacher-slot-select')?.value || 'am1';
       appState.teacherDay = day;
+      appState.teacherSlot = slot;
       if (appState.teacherRole === 'MOBILE') {
         const selGrp = document.getElementById('teacher-mobile-group-select')?.value || 'A';
         appState.teacherGroup = selGrp;
       }
+      renderTeacherZone();
+    }
+
+    function selectTeacherSlot(slotKey) {
+      appState.teacherSlot = slotKey;
+      const slotSel = document.getElementById('teacher-slot-select');
+      if (slotSel) slotSel.value = slotKey;
       renderTeacherZone();
     }
 
@@ -3319,40 +3379,132 @@
       });
     }
 
-    async function toggleTeacherStudentCheckIn(recordId) {
+    async function toggleTeacherSlotRollCall(recordId) {
       const rec = appState.records.find(r => r.id === recordId);
       if (!rec) return;
-      const isD1 = (appState.teacherDay || 'd1') === 'd1';
+      const day = appState.teacherDay || 'd1';
+      const slot = appState.teacherSlot || 'am1';
+      const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || slot;
+      const dayShort = day === 'd1' ? '12/25' : '12/26';
+      const isD1 = day === 'd1';
       const nowStr = getCurrentTimeHHMM();
-      if (isD1) {
-        rec.d1CheckedIn = !rec.d1CheckedIn;
-        rec.d1CheckInTime = rec.d1CheckedIn ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: rec.d1CheckedIn });
+
+      const current = getTeacherSlotRecord(rec, day, slot);
+      const nextPresent = !(current && current.present);
+      setTeacherSlotRecord(rec, day, slot, nextPresent);
+      persistTeacherAttendance();
+
+      let syncedMainCheckIn = false;
+      if (nextPresent) {
+        if (isD1 && !rec.d1CheckedIn) {
+          rec.d1CheckedIn = true;
+          rec.d1CheckInTime = nowStr;
+          syncedMainCheckIn = true;
+          await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: true });
+        } else if (!isD1 && !rec.d2CheckedIn) {
+          rec.d2CheckedIn = true;
+          rec.d2CheckInTime = nowStr;
+          syncedMainCheckIn = true;
+          await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: true });
+        }
       } else {
-        rec.d2CheckedIn = !rec.d2CheckedIn;
-        rec.d2CheckInTime = rec.d2CheckedIn ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: rec.d2CheckedIn });
+        const anySlotPresentToday = TEACHER_SLOT_DEFS.some(sDef => Boolean(getTeacherSlotRecord(rec, day, sDef.key)?.present));
+        if (!anySlotPresentToday) {
+          if (isD1 && rec.d1CheckedIn) {
+            rec.d1CheckedIn = false;
+            rec.d1CheckInTime = '';
+            syncedMainCheckIn = true;
+            await pushRowUpdatesToGoogleSheet(rec, { d1CheckedIn: false });
+          } else if (!isD1 && rec.d2CheckedIn) {
+            rec.d2CheckedIn = false;
+            rec.d2CheckInTime = '';
+            syncedMainCheckIn = true;
+            await pushRowUpdatesToGoogleSheet(rec, { d2CheckedIn: false });
+          }
+        }
       }
+
       refreshAllUIViews();
-      showToast(`${(isD1 ? rec.d1CheckedIn : rec.d2CheckedIn) ? '✅ 已完成報到' : '↩️ 已取消報到'}：${rec.studentName}`, 'success');
+      const syncNote = syncedMainCheckIn ? '（已同步更新報到系統）' : '';
+      showToast(`${nextPresent ? '✅ 已點名出席' : '↩️ 已取消點名'}（${dayShort} ${slotLabel}）：${rec.studentName}${syncNote}`, 'success');
     }
 
-    async function toggleTeacherStudentMeal(recordId) {
-      const rec = appState.records.find(r => r.id === recordId);
-      if (!rec) return;
-      const isD1 = (appState.teacherDay || 'd1') === 'd1';
+    async function markAllTeacherSlotPresent() {
+      const grp = appState.teacherGroup;
+      const day = appState.teacherDay || 'd1';
+      const slot = appState.teacherSlot || 'am1';
+      const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || slot;
+      const dayShort = day === 'd1' ? '12/25' : '12/26';
+      const isD1 = day === 'd1';
       const nowStr = getCurrentTimeHHMM();
-      if (isD1) {
-        rec.d1MealPicked = !rec.d1MealPicked;
-        rec.d1MealTime = rec.d1MealPicked ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d1MealPicked: rec.d1MealPicked });
-      } else {
-        rec.d2MealPicked = !rec.d2MealPicked;
-        rec.d2MealTime = rec.d2MealPicked ? nowStr : '';
-        await pushRowUpdatesToGoogleSheet(rec, { d2MealPicked: rec.d2MealPicked });
-      }
+
+      const groupMembers = appState.records.filter(r => {
+        if (r.regStatus !== '成功') return false;
+        const gCode = r.groupCode || normalizeGroupCode(r.groupName);
+        return gCode === grp;
+      });
+      if (!groupMembers.length) return;
+
+      const needSyncRecords = [];
+      groupMembers.forEach(r => {
+        if (!getTeacherSlotRecord(r, day, slot)?.present) {
+          setTeacherSlotRecord(r, day, slot, true);
+        }
+        if (isD1 && !r.d1CheckedIn) {
+          r.d1CheckedIn = true;
+          r.d1CheckInTime = nowStr;
+          needSyncRecords.push(r);
+        } else if (!isD1 && !r.d2CheckedIn) {
+          r.d2CheckedIn = true;
+          r.d2CheckInTime = nowStr;
+          needSyncRecords.push(r);
+        }
+      });
+      persistTeacherAttendance();
       refreshAllUIViews();
-      showToast(`${(isD1 ? rec.d1MealPicked : rec.d2MealPicked) ? '🍱 已完成領餐核銷' : '↩️ 已取消領餐'}：${rec.studentName}`, 'success');
+
+      for (const r of needSyncRecords) {
+        await pushRowUpdatesToGoogleSheet(r, isD1 ? { d1CheckedIn: true } : { d2CheckedIn: true });
+      }
+      showToast(`✅ 已將「${grp}組」於【${dayShort} ${slotLabel}】全數標記出席並連動報到系統！`, 'success');
+    }
+
+    async function clearTeacherSlotAttendance() {
+      const grp = appState.teacherGroup;
+      const day = appState.teacherDay || 'd1';
+      const slot = appState.teacherSlot || 'am1';
+      const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || slot;
+      const dayShort = day === 'd1' ? '12/25' : '12/26';
+      const isD1 = day === 'd1';
+
+      const groupMembers = appState.records.filter(r => {
+        if (r.regStatus !== '成功') return false;
+        const gCode = r.groupCode || normalizeGroupCode(r.groupName);
+        return gCode === grp;
+      });
+      const needSyncRecords = [];
+      groupMembers.forEach(r => {
+        setTeacherSlotRecord(r, day, slot, false);
+        const anySlotPresentToday = TEACHER_SLOT_DEFS.some(sDef => Boolean(getTeacherSlotRecord(r, day, sDef.key)?.present));
+        if (!anySlotPresentToday) {
+          if (isD1 && r.d1CheckedIn) {
+            r.d1CheckedIn = false;
+            r.d1CheckInTime = '';
+            needSyncRecords.push(r);
+          } else if (!isD1 && r.d2CheckedIn) {
+            r.d2CheckedIn = false;
+            r.d2CheckInTime = '';
+            needSyncRecords.push(r);
+          }
+        }
+      });
+      persistTeacherAttendance();
+      refreshAllUIViews();
+
+      for (const r of needSyncRecords) {
+        await pushRowUpdatesToGoogleSheet(r, isD1 ? { d1CheckedIn: false } : { d2CheckedIn: false });
+      }
+      showToast(`↺ 已重設「${grp}組」於【${dayShort} ${slotLabel}】的點名紀錄並同步報到狀態`, 'info');
     }
 
     function renderTeacherZone() {
@@ -3363,8 +3515,23 @@
       const isMobileTeam = appState.teacherRole === 'MOBILE';
       const grp = appState.teacherGroup;
       const day = appState.teacherDay || 'd1';
+      const slot = appState.teacherSlot || 'am1';
       const isD1 = day === 'd1';
       const dayLabel = isD1 ? '12/25（五）第一天' : '12/26（六）第二天';
+      const dayShort = isD1 ? '12/25' : '12/26';
+      const slotLabel = TEACHER_SLOT_DEFS.find(s => s.key === slot)?.label || '上午時段1';
+
+      const daySel = document.getElementById('teacher-day-select');
+      const slotSel = document.getElementById('teacher-slot-select');
+      if (daySel && daySel.value !== day) daySel.value = day;
+      if (slotSel && slotSel.value !== slot) slotSel.value = slot;
+
+      document.querySelectorAll('#teacher-slot-pills button[data-slot]').forEach(btn => {
+        const isCurrentSlot = btn.dataset.slot === slot;
+        btn.className = isCurrentSlot
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-purple-600 text-white shadow-xs'
+          : 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-700 hover:bg-purple-100 border border-slate-200';
+      });
 
       const badgeGrpEl = document.getElementById('teacher-badge-group');
       const mainHeadingEl = document.getElementById('teacher-main-heading');
@@ -3378,16 +3545,15 @@
       if (isMobileTeam) {
         if (badgeGrpEl) badgeGrpEl.textContent = `機動組（目前檢視：${grp}組）`;
         if (mainHeadingEl) mainHeadingEl.textContent = `帶班老師專區（機動組・目前檢視 ${grp}組）`;
-        if (mainSubtitleEl) mainSubtitleEl.textContent = '可於右上方切換檢視 A～H 各組課表與學員名單，並於左側「上傳成果」上傳國中小採訪影片。';
+        if (mainSubtitleEl) mainSubtitleEl.textContent = '可於右上方切換檢視 A～H 各組課表與8時段獨立點名，並於左側「上傳成果」上傳國中小採訪影片。';
         if (sidebarTitleEl) sidebarTitleEl.textContent = '機動組 專屬面板';
       } else {
         if (badgeGrpEl) badgeGrpEl.textContent = `${grp}組`;
         if (mainHeadingEl) mainHeadingEl.textContent = `帶班老師專區（${grp}組）`;
-        if (mainSubtitleEl) mainSubtitleEl.textContent = '已自動載入本組專屬課表、學員名單與各時段成果上傳雲端資料夾。';
+        if (mainSubtitleEl) mainSubtitleEl.textContent = '已自動載入本組專屬課表、8時段獨立點名系統與各時段成果上傳雲端資料夾。';
         if (sidebarTitleEl) sidebarTitleEl.textContent = `${grp}組 專屬面板`;
       }
 
-      // 1. 渲染該組別課表（連動工作人後台「分組設置專區」與 GitHub 資料夾）
       const schTitle = document.getElementById('teacher-schedule-title');
       const schMeta = document.getElementById('teacher-schedule-meta');
       const schBody = document.getElementById('teacher-schedule-body');
@@ -3427,7 +3593,6 @@
         }
       }
 
-      // 2. 篩選該組別之已錄取學員（並套用分組設置匯入之學生編號與排序）
       const groupMembers = sortRecordsForRoster(
         appState.records.filter(r => {
           if (r.regStatus !== '成功') return false;
@@ -3436,21 +3601,21 @@
         })
       );
 
-      const arrivedCount = groupMembers.filter(r => isD1 ? r.d1CheckedIn : r.d2CheckedIn).length;
-      const mealPickedCount = groupMembers.filter(r => isD1 ? r.d1MealPicked : r.d2MealPicked).length;
+      const presentCount = groupMembers.filter(r => Boolean(getTeacherSlotRecord(r, day, slot)?.present)).length;
+      const absentCount = groupMembers.length - presentCount;
 
       const rosterTitle = document.getElementById('teacher-roster-title');
       const rosterStats = document.getElementById('teacher-roster-stats');
-      if (rosterTitle) rosterTitle.textContent = `${grp}組 學員名單與現場點名領餐（${dayLabel}）`;
+      if (rosterTitle) rosterTitle.textContent = `${grp}組 課堂點名表（${dayShort} ${slotLabel}）`;
       if (rosterStats) {
         rosterStats.innerHTML = `
+          <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800">${dayShort} ${slotLabel}</span>
           <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">應到：${groupMembers.length} 人</span>
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已報到：${arrivedCount} / ${groupMembers.length}</span>
-          <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800">已領餐：${mealPickedCount} / ${groupMembers.length}</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">已點名：${presentCount} 人</span>
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">未點名：${absentCount} 人</span>
         `;
       }
 
-      // 更新「學員名單」上方的當日請假學員類跑馬燈提醒框
       const marqueeBox = document.getElementById('teacher-leave-marquee-box');
       const marqueeBadge = document.getElementById('teacher-leave-marquee-badge');
       const marqueeTrack = document.getElementById('teacher-leave-marquee-track');
@@ -3486,13 +3651,22 @@
       const tbody = document.getElementById('teacher-roster-tbody');
       if (tbody) {
         if (!groupMembers.length) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 text-xs">目前「${grp}組」尚無已錄取學員資料（請確認工作人後台分組設置或試算表分組欄）。</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400 text-xs">目前「${grp}組」尚無已錄取學員資料（請確認工作人後台分組設置或試算表分組欄）。</td></tr>`;
         } else {
           tbody.innerHTML = groupMembers.map((r, idx) => {
-            const ci = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
-            const ciTime = isD1 ? r.d1CheckInTime : r.d2CheckInTime;
-            const mealPicked = isD1 ? r.d1MealPicked : r.d2MealPicked;
-            const mealTime = isD1 ? r.d1MealTime : r.d2MealTime;
+            const slotRec = getTeacherSlotRecord(r, day, slot);
+            const isPresent = Boolean(slotRec && slotRec.present);
+            const markTime = slotRec?.time || '';
+            const mainCheckedIn = isD1 ? r.d1CheckedIn : r.d2CheckedIn;
+            const mainCheckInTime = isD1 ? r.d1CheckInTime : r.d2CheckInTime;
+
+            const slotDotsHtml = TEACHER_ALL_8_SLOTS.map(sDef => {
+              const p = Boolean(getTeacherSlotRecord(r, sDef.day, sDef.slot)?.present);
+              const isCurrentCell = sDef.day === day && sDef.slot === slot;
+              return `<span title="${sDef.shortLabel}：${p ? '已出席' : '未點名'}" class="inline-block w-2.5 h-2.5 rounded-full ${p ? 'bg-emerald-500' : 'bg-slate-200'} ${isCurrentCell ? 'ring-2 ring-purple-500 ring-offset-1' : ''}"></span>`;
+            }).join('');
+            const totalAttended8 = TEACHER_ALL_8_SLOTS.filter(sDef => Boolean(getTeacherSlotRecord(r, sDef.day, sDef.slot)?.present)).length;
+
             const studentNoText = r.customStudentNo ? escapeHtml(r.customStudentNo) : `${grp}${String(idx + 1).padStart(2, '0')}`;
             const schoolGradeText = [r.schoolName, r.gradeLevel, r.classDisplay].filter(Boolean).join(' ・ ');
             const isLeaveToday = isD1
@@ -3503,14 +3677,20 @@
               <tr class="hover:bg-purple-50/30 ${isLeaveToday ? 'bg-amber-50/40' : ''}">
                 <td class="px-3.5 py-3 font-mono font-extrabold text-xs text-purple-700 whitespace-nowrap">${studentNoText}</td>
                 <td class="px-3.5 py-3 text-center whitespace-nowrap">
-                  <button type="button" onclick="toggleTeacherStudentCheckIn('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${ci ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700'}">
-                    ${ci ? `✅ 已報到 ${ciTime}` : '⏳ 未報到（點擊簽到）'}
+                  <button type="button" onclick="toggleTeacherSlotRollCall('${r.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${isPresent ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300' : 'bg-slate-100 hover:bg-purple-600 hover:text-white text-slate-700 border border-slate-200'}">
+                    ${isPresent ? `✅ 已點名 ${markTime}` : '⬜ 未點名（點擊出席）'}
                   </button>
                 </td>
                 <td class="px-3.5 py-3 text-center whitespace-nowrap">
-                  <button type="button" onclick="toggleTeacherStudentMeal('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${mealPicked ? 'bg-orange-100 hover:bg-orange-200 text-orange-800' : 'bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700'}">
-                    ${mealPicked ? `🍱 已領餐 ${mealTime}` : '⬜ 未領餐（點擊核銷）'}
-                  </button>
+                  ${mainCheckedIn
+                    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">🔗 已報到 ${escapeHtml(mainCheckInTime)}</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">⏳ 未報到</span>`}
+                </td>
+                <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                  <div class="inline-flex flex-col items-center gap-1">
+                    <div class="flex items-center gap-1">${slotDotsHtml}</div>
+                    <span class="text-[11px] font-mono font-bold text-slate-500">${totalAttended8} / 8 時段</span>
+                  </div>
                 </td>
                 <td class="px-3.5 py-3 text-slate-700 text-xs">${escapeHtml(schoolGradeText)}</td>
                 <td class="px-3.5 py-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(r.studentName)}</td>
@@ -3533,7 +3713,6 @@
         }
       }
 
-      // 3. 渲染「上傳成果」區塊（A～H組顯示四個時段成果資料夾；機動組顯示採訪影片提醒與國中生／國小生上傳按鈕）
       const uploadTitle = document.getElementById('teacher-upload-title');
       const uploadSubtitle = document.getElementById('teacher-upload-subtitle');
       const uploadReminderBox = document.getElementById('teacher-upload-reminder-box');
@@ -3693,16 +3872,102 @@
       badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHtml(text)}</span>`;
     }
 
-    async function syncFromGoogleSheet() {
+    // =========================================================================
+    // 30 秒自動同步監控排程器（支援倒數顯示、手自切換與背景頁籤節流）
+    // =========================================================================
+    const AUTO_SYNC_INTERVAL_SEC = 30;
+    let autoSyncEnabled = true;
+    let autoSyncSecondsLeft = AUTO_SYNC_INTERVAL_SEC;
+    let autoSyncTimerId = null;
+
+    function updateAutoSyncUI() {
+      const desktopBtn = document.getElementById('btn-auto-sync-toggle');
+      const mobileText = document.getElementById('mobile-auto-sync-text');
+      if (desktopBtn) {
+        if (autoSyncEnabled) {
+          desktopBtn.className = 'px-3 py-1.5 rounded-full bg-sky-500/25 hover:bg-sky-500/35 text-xs font-semibold text-sky-100 border border-sky-400/30 transition flex items-center gap-1.5';
+          desktopBtn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span id="auto-sync-toggle-text">⏱️ 30秒自動更新：開啟 (<span id="auto-sync-countdown">${autoSyncSecondsLeft}</span>s)</span>`;
+        } else {
+          desktopBtn.className = 'px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-300 border border-white/15 transition flex items-center gap-1.5';
+          desktopBtn.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span id="auto-sync-toggle-text">⏸️ 30秒自動更新：已暫停</span>`;
+        }
+      }
+      if (mobileText) {
+        mobileText.textContent = autoSyncEnabled ? `⏱️ 30秒自動更新：開 (${autoSyncSecondsLeft}s)` : '⏸️ 30秒自動更新：已暫停';
+      }
+    }
+
+    function startAutoSync30s() {
+      if (autoSyncTimerId) clearInterval(autoSyncTimerId);
+      autoSyncSecondsLeft = AUTO_SYNC_INTERVAL_SEC;
+      updateAutoSyncUI();
+      autoSyncTimerId = setInterval(() => {
+        if (!autoSyncEnabled) return;
+        // 若使用者正在編輯修正彈窗中，暫緩倒數觸發以避免打斷操作
+        const corrModal = document.getElementById('data-correction-modal');
+        const editModal = document.getElementById('edit-status-modal');
+        const isEditingModalOpen =
+          (corrModal && !corrModal.classList.contains('hidden')) ||
+          (editModal && !editModal.classList.contains('hidden'));
+        if (document.hidden || isEditingModalOpen) return;
+
+        autoSyncSecondsLeft -= 1;
+        if (autoSyncSecondsLeft <= 0) {
+          autoSyncSecondsLeft = AUTO_SYNC_INTERVAL_SEC;
+          syncFromGoogleSheet({ silent: true });
+        }
+        updateAutoSyncUI();
+      }, 1000);
+    }
+
+    window.toggleAutoSync30s = function () {
+      autoSyncEnabled = !autoSyncEnabled;
+      if (autoSyncEnabled) {
+        autoSyncSecondsLeft = AUTO_SYNC_INTERVAL_SEC;
+        showToast('⏱️ 已開啟每 30 秒自動更新監控', 'success');
+        syncFromGoogleSheet({ silent: true });
+      } else {
+        showToast('⏸️ 已暫停 30 秒自動更新', 'info');
+      }
+      updateAutoSyncUI();
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && autoSyncEnabled) {
+        autoSyncSecondsLeft = AUTO_SYNC_INTERVAL_SEC;
+        syncFromGoogleSheet({ silent: true });
+        updateAutoSyncUI();
+      }
+    });
+
+    async function syncFromGoogleSheet(options = {}) {
+      const isSilent = Boolean(options && options.silent);
       if (appState.syncing) return;
       appState.syncing = true;
-      updateSyncStatusBadge('loading', '正在同步 Google Sheet...');
+      if (!isSilent) {
+        updateSyncStatusBadge('loading', '正在同步 Google Sheet...');
+      }
       try {
         const url = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&gid=${GOOGLE_SHEET_GID}&_=${Date.now()}`;
         const res = await fetch(url);
         const rawText = await res.text();
-        const jsonStr = rawText.replace(/^[^(]+\(/, '').replace(/\);?\s*$/, '');
+        // 精準萃取 google.visualization.Query.setResponse({...}) 內的 JSON 物件，忽略前置註解與 HTML
+        const marker = 'google.visualization.Query.setResponse(';
+        const markerIdx = rawText.indexOf(marker);
+        let jsonStr = '';
+        if (markerIdx !== -1) {
+          const startIdx = markerIdx + marker.length;
+          const endIdx = rawText.lastIndexOf(');');
+          jsonStr = endIdx > startIdx ? rawText.slice(startIdx, endIdx).trim() : '';
+        }
+        if (!jsonStr || !jsonStr.startsWith('{')) {
+          throw new Error('Google Sheet 回傳非預期格式（請確認試算表共用權限已設為「知道連結的任何人皆可檢視」，或 GOOGLE_SHEET_ID 正確）');
+        }
         const parsed = JSON.parse(jsonStr);
+        if (parsed.status === 'error') {
+          const errMsg = (parsed.errors && parsed.errors[0] && parsed.errors[0].detailed_message) || '試算表讀取遭拒';
+          throw new Error(errMsg);
+        }
         const cols = (parsed.table?.cols || []).map(c => String(c.label || '').trim());
         const rows = parsed.table?.rows || [];
 
@@ -3711,7 +3976,6 @@
           return String(cells[i].f ?? cells[i].v ?? '').trim();
         };
 
-        // 若試算表標題位於第一筆資料列（gviz 未自動識別為 cols.label），自動偵測並合併標題列文字
         let headerRowIndex = -1;
         const effectiveHeaders = [...cols];
         const hasAnyColLabel = cols.some(c => c.length > 0);
@@ -3774,7 +4038,6 @@
           else if (/成功|錄取|通過|正取/.test(rawStatus)) regStatus = '成功';
           else if (/失敗|未錄取|不符|額滿/.test(rawStatus)) regStatus = '失敗';
 
-          // 若未偵測到標題，自動掃描整列符合「A01 / B-02 / C組」格式的儲存格作為備援
           let sheetStudentNo = getCell(cells, idxStudentNo);
           let rawGroupCell = getCell(cells, idxGroup);
           if (!sheetStudentNo && idxStudentNo < 0) {
@@ -3812,8 +4075,6 @@
           const d1MealRaw = getCell(cells, idxD1Meal);
           const d2CiRaw = getCell(cells, idxD2Ci);
           const d2MealRaw = getCell(cells, idxD2Meal);
-
-          // 純粹保留 Google Sheet 表單回傳之備註／請假文字，系統不額外自動加註
           const rawReason = getCell(cells, idxReason);
 
           records.push({
@@ -3854,14 +4115,24 @@
 
         appState.records = records;
         applyCustomRosterMapping();
+        autoSyncSecondsLeft = AUTO_SYNC_INTERVAL_SEC;
+        updateAutoSyncUI();
         appState.lastSyncText = `已同步 ${records.length} 筆（${getCurrentTimeHHMM()}）`;
         updateSyncStatusBadge('ok', appState.lastSyncText);
         populateSchoolFilterOptions();
         refreshAllUIViews();
+        if (document.getElementById('unarrived-list-modal') && !document.getElementById('unarrived-list-modal').classList.contains('hidden')) {
+          renderUnarrivedModalContent();
+        }
+        if (document.getElementById('unpicked-meal-modal') && !document.getElementById('unpicked-meal-modal').classList.contains('hidden')) {
+          renderUnpickedMealModalContent();
+        }
       } catch (err) {
-        console.error('Google Sheet sync error:', err);
-        updateSyncStatusBadge('error', '連線失敗，請檢查試算表權限');
-        showToast('⚠️ 無法讀取 Google Sheet 資料，請稍後重試', 'warning');
+        console.warn('Google Sheet sync warning:', err?.message || err);
+        if (!isSilent) {
+          updateSyncStatusBadge('error', '試算表未公開或網址無效');
+          showToast('⚠️ 無法讀取 Google Sheet（請確認試算表已設為「知道連結的任何人可檢視」）', 'warning');
+        }
       } finally {
         appState.syncing = false;
       }
@@ -4723,7 +4994,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 分組設置專區（密碼 2526 解鎖，包含 GitHub WEBP 自動抓取、各組名單匯入與手動課表上傳）
+    // 分組設置專區
     // -------------------------------------------------------------------------
     const SCHEDULE_GROUP_CODES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
     const SCHEDULE_STORAGE_KEY = 'ntnu_usr_group_schedules_v1';
@@ -5852,8 +6123,13 @@
       showToast('✅ Excel 清冊已產生並開始下載！', 'success');
     }
 
-    // 各校查詢專區下載設定
     function openSchoolDownloadModal() {
+      const code = appState.lastQueriedSchoolCode;
+      const matched = appState.records.find(r => r.schoolCode === code || r.rawSchoolClassSeat.includes(code));
+      const labelEl = document.getElementById('school-dl-modal-school-label');
+      if (labelEl) {
+        labelEl.textContent = matched ? `${matched.schoolName}（代碼：${code}）清冊匯出設定` : '各校清冊匯出設定';
+      }
       renderSchoolDownloadModalUI();
       const modal = document.getElementById('school-download-options-modal');
       modal.classList.remove('hidden');
@@ -6119,6 +6395,7 @@ function doPost(e) {
       loadSavedGithubScheduleConfig();
       loadSavedGroupSchedules();
       loadSavedCustomRosterMapping();
+      loadSavedTeacherAttendance();
 
       const posterUpload = document.getElementById('poster-upload');
       if (posterUpload) {
@@ -6144,6 +6421,7 @@ function doPost(e) {
       }
 
       syncFromGoogleSheet();
+      startAutoSync30s();
     });
   </script>
 </body>
