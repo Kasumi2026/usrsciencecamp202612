@@ -1967,7 +1967,7 @@
                     </button>
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                    <span id="current-sheet-binding-info" class="font-mono">目前試算表 ID：18Q4rP313f0P1J-S2t0Q-X18d1X52m08Q324m1U-T92c ｜ GID：101988920</span>
+                    <span id="current-sheet-binding-info" class="font-mono">目前試算表 ID：1LWurYQjSiGIb5b0DDdXqyk0rD8zIFbuMDA-Raleey9E ｜ GID：101988920</span>
                     <div class="flex flex-wrap items-center gap-3">
                       <button type="button" onclick="diagnoseGoogleSheetConnection()" class="text-indigo-700 hover:underline font-bold">
                         🩺 診斷試算表連線權限
@@ -2809,11 +2809,11 @@
        主系統核心程式邏輯
        ===================================================================== -->
   <script>
-    const DEFAULT_GOOGLE_SHEET_ID = '18Q4rP313f0P1J-S2t0Q-X18d1X52m08Q324m1U-T92c';
+    const DEFAULT_GOOGLE_SHEET_ID = '1LWurYQjSiGIb5b0DDdXqyk0rD8zIFbuMDA-Raleey9E';
     const DEFAULT_GOOGLE_SHEET_GID = '101988920';
     let GOOGLE_SHEET_ID = DEFAULT_GOOGLE_SHEET_ID;
     let GOOGLE_SHEET_GID = DEFAULT_GOOGLE_SHEET_GID;
-    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-usrsciencecamp202612-sync/exec';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyfAxNYJaSybE0bVcRP1FjMo9P4VosyfnFfSLEnlqPqzHIWjEH9UJTrrBzdBbQOzKGq-g/exec';
 
     // =========================================================================
     // 【嚴格鎖定系統密碼設定】僅開放以下指定密碼，不開放其他任何密碼
@@ -4104,8 +4104,11 @@
       try {
         const savedId = localStorage.getItem('ntnu_usr_google_sheet_id_v1');
         const savedGid = localStorage.getItem('ntnu_usr_google_sheet_gid_v1');
-        // 若先前的佔位範例 ID 曾被快取，自動恢復為正確的正式 Google 試算表 ID
-        if (savedId && savedId !== '1t-a-G5V0nZ2yT9uR8W0fN3tG5V0nZ2yT9uR8W0fN3tG') {
+        const legacySheetIds = [
+          '1t-a-G5V0nZ2yT9uR8W0fN3tG5V0nZ2yT9uR8W0fN3tG',
+          '18Q4rP313f0P1J-S2t0Q-X18d1X52m08Q324m1U-T92c'
+        ];
+        if (savedId && !legacySheetIds.includes(savedId)) {
           GOOGLE_SHEET_ID = savedId;
         } else {
           GOOGLE_SHEET_ID = DEFAULT_GOOGLE_SHEET_ID;
@@ -6815,7 +6818,15 @@ function doPost(e) {
     document.addEventListener('DOMContentLoaded', () => {
       try {
         const savedUrl = localStorage.getItem('ntnu_usr_apps_script_url_v1');
-        if (savedUrl) appState.appsScriptUrl = savedUrl;
+        const legacyScriptUrls = [
+          'https://script.google.com/macros/s/AKfycbz-usrsciencecamp202612-sync/exec'
+        ];
+        if (savedUrl && !legacyScriptUrls.includes(savedUrl)) {
+          appState.appsScriptUrl = savedUrl;
+        } else {
+          appState.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+          localStorage.removeItem('ntnu_usr_apps_script_url_v1');
+        }
       } catch (e) {}
 
       loadSavedGoogleSheetConfig();
