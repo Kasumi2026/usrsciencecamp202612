@@ -4157,7 +4157,33 @@
       syncFromGoogleSheet();
     };
 
-    // 透過 JSONP 腳本動態注入讀取 Google Sheets，徹底避開瀏覽器 CORS 跨域阻擋
+    // 優先通道 0：透過已授權之 Google Apps Script doGet 直接讀取試算表資料
+    async function fetchGoogleSheetViaAppsScript(gid) {
+      if (!appState.appsScriptUrl) {
+        throw new Error('尚未設定 Apps Script 網址');
+      }
+      const sep = appState.appsScriptUrl.includes('?') ? '&' : '?';
+      const url = `${appState.appsScriptUrl}${sep}action=read&gid=${encodeURIComponent(gid)}&_=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Apps Script HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.rows) || data.rows.length === 0) {
+        throw new Error(data?.error || 'Apps Script 尚未回傳資料列（請確認已部署最新版 Code.gs）');
+      }
+      const matrix = data.rows;
+      const headers = matrix[0].map(h => ({ label: String(h ?? '').trim() }));
+      const dataRows = matrix.slice(1).map(r => ({
+        c: r.map(cell => ({ v: cell, f: String(cell ?? '') }))
+      }));
+      return {
+        status: 'ok',
+        table: { cols: headers, rows: dataRows }
+      };
+    }
+
+    // 通道 1：透過 JSONP 腳本動態注入讀取 Google Sheets，徹底避開瀏覽器 CORS 跨域阻擋
     function fetchGoogleSheetViaJsonp(sheetId, gid, timeoutMs = 12000) {
       return new Promise((resolve, reject) => {
         const cbName = `__gviz_cb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -4296,7 +4322,12 @@
     }
 
     window.diagnoseGoogleSheetConnection = async function () {
-      showToast('🩺 正在檢測試算表三通道連線狀態...', 'info');
+      showToast('🩺 正在檢測四通道（Apps Script / JSONP / GViz / CSV）連線狀態...', 'info');
+      try {
+        await fetchGoogleSheetViaAppsScript(GOOGLE_SHEET_GID);
+        showToast('✅ 通道 0（Apps Script 直接讀取）連線正常！', 'success');
+        return;
+      } catch (e0) {}
       try {
         await fetchGoogleSheetViaJsonp(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID, 6000);
         showToast('✅ 通道 1（JSONP）連線正常！可直接讀取試算表', 'success');
@@ -4312,7 +4343,7 @@
         showToast('✅ 通道 3（CSV 匯出）連線正常！可直接讀取試算表', 'success');
         return;
       } catch (e3) {
-        showToast(`❌ 三通道皆無法存取：${e3.message}`, 'error');
+        showToast(`❌ 無法讀取試算表（ID: ${GOOGLE_SHEET_ID}）：請確認試算表網址/ID正確，且已貼上最新 Code.gs 並部署為「所有人」可存取`, 'error');
       }
     };
 
@@ -4327,14 +4358,19 @@
         let parsed = null;
         let lastErr = null;
         try {
-          parsed = await fetchGoogleSheetViaJsonp(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
-        } catch (jsonpErr) {
-          lastErr = jsonpErr;
+          parsed = await fetchGoogleSheetViaAppsScript(GOOGLE_SHEET_GID);
+        } catch (asErr) {
+          lastErr = asErr;
           try {
-            parsed = await fetchGoogleSheetViaFetch(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
-          } catch (fetchErr) {
-            lastErr = fetchErr;
-            parsed = await fetchGoogleSheetViaCsv(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+            parsed = await fetchGoogleSheetViaJsonp(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+          } catch (jsonpErr) {
+            lastErr = jsonpErr;
+            try {
+              parsed = await fetchGoogleSheetViaFetch(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+            } catch (fetchErr) {
+              lastErr = fetchErr;
+              parsed = await fetchGoogleSheetViaCsv(GOOGLE_SHEET_ID, GOOGLE_SHEET_GID);
+            }
           }
         }
         if (!parsed || parsed.status === 'error') {
@@ -4503,8 +4539,8 @@
       } catch (err) {
         console.warn('Google Sheet sync warning:', err?.message || err);
         if (!isSilent) {
-          updateSyncStatusBadge('error', '無法讀取試算表（請檢查共用權限或ID）');
-          showToast(`⚠️ 讀取失敗：${err?.message || '請確認試算表已設為「知道連結的任何人皆可檢視」'}`, 'warning');
+          updateSyncStatusBadge('error', '無法讀取試算表（請至連線設定貼上試算表網址或部署最新 Code.gs）');
+          showToast(`⚠️ 讀取失敗：${err?.message || '請確認試算表網址/ID正確，或於「⚙️ 連線設定」貼上最新 Code.gs'}`, 'warning');
         }
       } finally {
         appState.syncing = false;
@@ -6653,11 +6689,17 @@
     // =========================================================================
     const CODE_GS_TEMPLATE = `function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'ping';
-  if (action === 'ping') {
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, msg: 'connected' }))
+  if (action === 'read') {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var targetGid = String((e && e.parameter && e.parameter.gid) || '101988920');
+    var sheet = ss.getSheets().filter(function(s) {
+      return String(s.getSheetId()) === targetGid;
+    })[0] || ss.getActiveSheet();
+    var rows = sheet.getDataRange().getDisplayValues();
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, gid: String(sheet.getSheetId()), rows: rows }))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, msg: 'connected' }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
