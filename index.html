@@ -5370,6 +5370,41 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 
+    window.openCancelRegistrationModal = function (recId) {
+      const rec = appState.records.find(r => r.id === recId);
+      if (!rec) {
+        showToast('找不到該筆學員報名資料', 'error');
+        return;
+      }
+      const idInp = document.getElementById('cancel-record-id');
+      const summaryEl = document.getElementById('cancel-student-summary');
+      const reasonInp = document.getElementById('cancel-reason-input');
+      const modal = document.getElementById('cancel-registration-modal');
+
+      if (idInp) idInp.value = rec.id;
+      if (reasonInp) reasonInp.value = '';
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div><span class="text-slate-500">學生姓名：</span><strong class="text-slate-900">${escapeHtml(rec.studentName)}</strong></div>
+          <div><span class="text-slate-500">就讀學校：</span><span class="text-slate-800">${escapeHtml(rec.schoolName || '—')}</span></div>
+          <div><span class="text-slate-500">年級／班級：</span><span class="text-slate-800">${escapeHtml(rec.gradeLevel || '—')} ${escapeHtml(rec.classDisplay || '')} ${rec.seatDisplay ? `${escapeHtml(rec.seatDisplay)}號` : ''}</span></div>
+          <div><span class="text-slate-500">目前狀態：</span>${getStatusBadgeHtml(rec.regStatus)}</div>
+        `;
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    window.closeCancelRegistrationModal = function () {
+      const modal = document.getElementById('cancel-registration-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
     window.confirmCancelRegistration = async function (e) {
       e.preventDefault();
       const rec = appState.records.find(r => r.id === document.getElementById('cancel-record-id').value);
