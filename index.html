@@ -5201,6 +5201,92 @@
       syncFromGoogleSheet(false);
     };
 
+    window.toggleAppsScriptDrawer = function () {
+      const drawer = document.getElementById('apps-script-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    };
+
+    window.saveAppsScriptUrl = function () {
+      const inp = document.getElementById('apps-script-url-input');
+      const url = String(inp?.value || '').trim();
+      if (!url || !/^https:\/\/script\.google\.com\/macros\/s\//.test(url)) {
+        showToast('請輸入正確的 Google Apps Script /exec 網址', 'warning');
+        return;
+      }
+      appState.appsScriptUrl = url;
+      try { localStorage.setItem('ntnu_usr_apps_script_url_v1', url); } catch (e) {}
+      showToast('✅ 已儲存新的 Apps Script 網址', 'success');
+    };
+
+    window.resetDefaultAppsScriptUrl = function () {
+      appState.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+      const inp = document.getElementById('apps-script-url-input');
+      if (inp) inp.value = DEFAULT_APPS_SCRIPT_URL;
+      try { localStorage.removeItem('ntnu_usr_apps_script_url_v1'); } catch (e) {}
+      showToast('↺ 已恢復內建預設 Apps Script 網址', 'info');
+    };
+
+    window.copyAppsScriptCode = function () {
+      const codeBox = document.getElementById('apps-script-code-box');
+      const text = codeBox ? codeBox.textContent : APPS_SCRIPT_CODE_TEMPLATE;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('📋 已複製 Code.gs 程式碼，請貼至 Apps Script 並重新部署「新版本」', 'success');
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    };
+
+    window.testAppsScriptConnection = async function () {
+      const url = String(document.getElementById('apps-script-url-input')?.value || appState.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL).trim();
+      appState.appsScriptUrl = url;
+      showToast('🧪 正在測試 Apps Script 雙向連線...', 'info');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ping',
+            sheetId: GOOGLE_SHEET_ID,
+            gid: GOOGLE_SHEET_GID,
+            timestamp: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch (e) {
+          throw new Error('回傳非 JSON（請確認部署權限是否為「所有人」且已發布「新版本」）');
+        }
+        if (data.ok) {
+          updateSyncBadge('Apps Script 雙向連線正常', 'ok');
+          showToast(`✅ 連線成功！${data.message || '試算表可正常寫回'}`, 'success');
+        } else {
+          throw new Error(data.message || 'Apps Script 回傳錯誤');
+        }
+      } catch (err) {
+        updateSyncBadge('Apps Script 連線異常', 'error');
+        showToast(`❌ 測試失敗：${err.message}`, 'error');
+      }
+    };
+
+    window.forceFlushPendingSyncNow = async function () {
+      if (!appState.pendingSyncQueue.length) {
+        showToast('目前沒有待回傳的異動資料', 'info');
+        return;
+      }
+      showToast(`⚡ 正在強制回傳 ${appState.pendingSyncQueue.length} 筆待同步資料...`, 'info');
+      const res = await flushPendingSyncQueue();
+      if (res.remaining === 0) {
+        updateSyncBadge(`已全數補傳 ${res.flushed} 筆至試算表`, 'ok');
+        showToast(`✅ 已成功補傳 ${res.flushed} 筆資料至 Google 試算表！`, 'success');
+      } else {
+        updateSyncBadge(`尚有 ${res.remaining} 筆回傳失敗`, 'warn');
+        showToast(`⚠️ 成功 ${res.flushed} 筆，仍有 ${res.remaining} 筆失敗，請先點「測試雙向連線」確認權限`, 'warning');
+      }
+    };
+
     // =========================================================================
     // 10. Google Apps Script 完整雙向寫回程式碼（Code.gs）與一鍵複製功能
     // =========================================================================
@@ -5208,23 +5294,21 @@
  * 臺師大USR國中小自然科學實驗營｜Google Sheet 雙向寫回程式 (Code.gs)
  * 對應功能：自助報到、服務台點名、領餐核銷、報名狀態調整、基本資料修正、連線測試
  *
- * 部署方式：
- * 1. 開啟綁定的 Google 試算表 → 點選上方選單「擴充功能」→「Apps Script」
+ * 重要部署步驟（每次修改程式碼後都必須執行）：
+ * 1. 開啟綁定的 Google 試算表 → 上方選單「擴充功能」→「Apps Script」
  * 2. 將本段程式碼完整貼上取代原有內容，按下 Ctrl+S 儲存
- * 3. 點選右上角「部署」→「新增部署作業」→ 類型選「網頁應用程式」
- *    - 執行身分：我
- *    - 誰可以存取：所有人
- * 4. 複製產生的 /exec 網址，貼回系統後台「連線與寫回設定」即可
+ * 3. 點選右上角「部署」→「管理部署作業」→ 點擊鉛筆圖示 → 版本選「新版本」→ 確認「誰可以存取：所有人」→ 按「部署」
+ *    （若是第一次部署，請選「新增部署作業」→ 類型選「網頁應用程式」→ 執行身分：我、誰可以存取：所有人）
  */
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(15000);
   try {
     var payload = JSON.parse(e.postData.contents || '{}');
     var action = payload.action || '';
 
     if (action === 'ping') {
-      return jsonResponse({ ok: true, message: 'Apps Script 雙向連線正常' });
+      return jsonResponse({ ok: true, message: 'Apps Script 雙向連線正常！試算表 ID: ' + (payload.sheetId || 'Active') });
     }
 
     var sheetId = payload.sheetId || '';
@@ -5232,12 +5316,8 @@ function doPost(e) {
     var ss = sheetId ? SpreadsheetApp.openById(sheetId) : SpreadsheetApp.getActiveSpreadsheet();
     var sheet = getSheetByGid(ss, gid) || ss.getSheets()[0];
 
-    var rowNumber = parseInt(payload.rowNumber, 10);
-    if (!rowNumber || rowNumber < 2) {
-      return jsonResponse({ ok: false, message: '無效的資料列號 (rowNumber)' });
-    }
-
     var lastCol = Math.max(sheet.getLastColumn(), 1);
+    var lastRow = Math.max(sheet.getLastRow(), 1);
     var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
       return String(h || '').trim();
     });
@@ -5274,6 +5354,31 @@ function doPost(e) {
       return -1;
     }
 
+    var rowNumber = parseInt(payload.rowNumber, 10);
+    var nameCol = findCol([/學生姓名/, /學員姓名/, /^姓名$/], [/家長/, /監護/]);
+    if (nameCol < 0) nameCol = 4; // 預設 D 欄
+
+    // 安全防呆：若指定的列號姓名不符，自動全表搜尋對應的學生姓名列
+    if (payload.studentName && lastRow >= 2) {
+      var targetName = String(payload.studentName).trim();
+      var currentCellVal = (rowNumber >= 2 && rowNumber <= lastRow)
+        ? String(sheet.getRange(rowNumber, nameCol).getValue() || '').trim()
+        : '';
+      if (currentCellVal !== targetName) {
+        var allNames = sheet.getRange(2, nameCol, lastRow - 1, 1).getValues();
+        for (var r = 0; r < allNames.length; r++) {
+          if (String(allNames[r][0] || '').trim() === targetName) {
+            rowNumber = r + 2;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!rowNumber || rowNumber < 2) {
+      return jsonResponse({ ok: false, message: '找不到對應的資料列: ' + (payload.studentName || payload.rowNumber) });
+    }
+
     if (action === 'updateCheckin') {
       var isD1 = payload.day === 'd1';
       var ciCol = isD1
@@ -5285,6 +5390,7 @@ function doPost(e) {
 
       sheet.getRange(rowNumber, ciCol).setValue(payload.checkedIn ? '已報到' : '');
       sheet.getRange(rowNumber, timeCol).setValue(payload.checkedIn ? (payload.time || '') : '');
+      SpreadsheetApp.flush();
       return jsonResponse({ ok: true, action: action, rowNumber: rowNumber });
     }
 
@@ -5295,6 +5401,7 @@ function doPost(e) {
         : findOrCreateCol([/(12\\/26|第二天|D2).*領餐/i], '12/26 領餐');
 
       sheet.getRange(rowNumber, mealCol).setValue(payload.mealPicked ? '已領餐' : '');
+      SpreadsheetApp.flush();
       return jsonResponse({ ok: true, action: action, rowNumber: rowNumber });
     }
 
@@ -5305,13 +5412,14 @@ function doPost(e) {
       if (payload.failReason !== undefined) {
         sheet.getRange(rowNumber, reasonCol).setValue(payload.failReason || '');
       }
+      SpreadsheetApp.flush();
       return jsonResponse({ ok: true, action: action, rowNumber: rowNumber });
     }
 
     if (action === 'updateProfile' && payload.data) {
       var d = payload.data;
       var colMap = [
-        { val: d.studentName, col: findCol([/學生姓名/, /學員姓名/, /^姓名$/], [/家長/, /監護/]) },
+        { val: d.studentName, col: nameCol },
         { val: d.studentId, col: findCol([/學生身分證/, /學生身份證/, /身分證/, /身份證/], [/家長/, /監護/]) },
         { val: d.studentDob, col: findCol([/學生生日/, /出生年月日/, /生日/], [/家長/, /監護/]) },
         { val: d.guardianName, col: findCol([/監護人姓名/, /家長姓名/, /監護人/, /家長/], [/生日/, /身分/, /身份/, /手機/, /電話/]) },
@@ -5342,6 +5450,7 @@ function doPost(e) {
           sheet.getRange(rowNumber, scCol).setValue(combined);
         }
       }
+      SpreadsheetApp.flush();
       return jsonResponse({ ok: true, action: action, rowNumber: rowNumber });
     }
 
@@ -5449,8 +5558,12 @@ function jsonResponse(obj) {
     // 初始化
     document.addEventListener('DOMContentLoaded', () => {
       loadPendingSyncQueue();
+      try {
+        const savedScriptUrl = localStorage.getItem('ntnu_usr_apps_script_url_v1');
+        if (savedScriptUrl) appState.appsScriptUrl = savedScriptUrl;
+      } catch (e) {}
       const urlInp = document.getElementById('apps-script-url-input');
-      if (urlInp) urlInp.value = DEFAULT_APPS_SCRIPT_URL;
+      if (urlInp) urlInp.value = appState.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
 
       const codeBox = document.getElementById('apps-script-code-box');
       if (codeBox) codeBox.textContent = APPS_SCRIPT_CODE_TEMPLATE;
