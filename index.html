@@ -5173,138 +5173,18 @@
       rec.failReason = document.getElementById('edit-fail-reason').value.trim();
       closeEditStatusModal();
       syncAllUIViews();
-      await sendUpdateToAppsScript({ action: 'updateStatus', rowNumber: rec.rowNumber, regStatus: rec.regStatus, failReason: rec.failReason });
-      showToast('✅ 已更新報名狀態並寫回試算表', 'success');
-    };
-
-    window.openUnarrivedListModal = function () {
-      const m = document.getElementById('unarrived-list-modal');
-      m?.classList.remove('hidden');
-      m?.classList.add('flex');
-      renderUnarrivedModalContent();
-    };
-    window.closeUnarrivedListModal = function () {
-      const m = document.getElementById('unarrived-list-modal');
-      m?.classList.add('hidden');
-      m?.classList.remove('flex');
-    };
-    window.renderUnarrivedModalContent = function () {
-      const isD1 = appState.activeDay === 'd1';
-      document.getElementById('unarrived-modal-day-badge').textContent = isD1 ? '12/25（五）第一天' : '12/26（六）第二天';
-      const search = String(document.getElementById('unarrived-modal-search')?.value || '').trim().toLowerCase();
-      const list = getSortedRecords(appState.records.filter(r => r.regStatus === '成功' && !(isD1 ? r.d1CheckedIn : r.d2CheckedIn)))
-        .filter(r => !search || `${r.studentCode} ${r.groupName} ${r.studentName} ${r.schoolName} ${r.phone}`.toLowerCase().includes(search));
-      document.getElementById('unarrived-modal-subtitle').textContent = `共 ${list.length} 位錄取學員尚未完成報到`;
-      document.getElementById('unarrived-modal-tbody').innerHTML = list.map((r, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-2.5 text-slate-400 text-xs">${i + 1}</td>
-          <td class="px-4 py-2.5 font-mono text-xs">${escapeHtml(r.studentCode || '—')}</td>
-          <td class="px-4 py-2.5 text-xs font-bold text-purple-700">${escapeHtml(r.groupName || '—')}</td>
-          <td class="px-4 py-2.5 font-bold">${escapeHtml(r.studentName)}</td>
-          <td class="px-4 py-2.5 text-xs">${escapeHtml(r.schoolName)}</td>
-          <td class="px-4 py-2.5 text-xs">${escapeHtml(r.gradeLevel)}</td>
-          <td class="px-4 py-2.5 font-mono text-xs"><a href="tel:${escapeHtml(r.phone)}" class="text-blue-600 hover:underline">${escapeHtml(r.phone)}</a></td>
-          <td class="px-4 py-2.5 text-right"><button type="button" onclick="toggleStudentCheckin('${r.id}', '${appState.activeDay}'); renderUnarrivedModalContent();" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold">報到</button></td>
-        </tr>
-      `).join('');
-    };
-
-    window.openUnpickedMealModal = function (mealType) {
-      appState.unpickedModalMealType = mealType;
-      const m = document.getElementById('unpicked-meal-modal');
-      m?.classList.remove('hidden');
-      m?.classList.add('flex');
-      renderUnpickedMealModalContent();
-    };
-    window.closeUnpickedMealModal = function () {
-      const m = document.getElementById('unpicked-meal-modal');
-      m?.classList.add('hidden');
-      m?.classList.remove('flex');
-    };
-    window.renderUnpickedMealModalContent = function () {
-      const isD1 = appState.activeDay === 'd1';
-      const mt = appState.unpickedModalMealType;
-      document.getElementById('unpicked-modal-title').textContent = mt === '素' ? '🥬 素食便當未領取名單' : '🍗 葷食便當未領取名單';
-      const search = String(document.getElementById('unpicked-modal-search')?.value || '').trim().toLowerCase();
-      const list = appState.records.filter(r =>
-        r.regStatus === '成功' &&
-        (isD1 ? r.d1CheckedIn && !r.d1MealPicked : r.d2CheckedIn && !r.d2MealPicked) &&
-        (mt === '素' ? r.meal === '素' : r.meal !== '素') &&
-        (!search || `${r.studentName} ${r.schoolName} ${r.gradeLevel}`.toLowerCase().includes(search))
-      );
-      document.getElementById('unpicked-modal-subtitle').textContent = `共 ${list.length} 位當日已報到學員尚未領取便當`;
-      document.getElementById('unpicked-modal-tbody').innerHTML = list.map((r, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-2.5 text-slate-400 text-xs">${i + 1}</td>
-          <td class="px-4 py-2.5 font-bold">${escapeHtml(r.studentName)}</td>
-          <td class="px-4 py-2.5 text-xs">${escapeHtml(r.schoolName)}</td>
-          <td class="px-4 py-2.5 text-xs">${escapeHtml(r.gradeLevel)}</td>
-          <td class="px-4 py-2.5 text-right"><button type="button" onclick="toggleStudentMeal('${r.id}', '${appState.activeDay}'); renderUnpickedMealModalContent();" class="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold">核銷領餐</button></td>
-        </tr>
-      `).join('');
-    };
-
-    window.openCancelRegistrationModal = function (recId) {
-      const rec = appState.records.find(r => r.id === recId);
-      if (!rec) return;
-      document.getElementById('cancel-record-id').value = rec.id;
-      document.getElementById('cancel-student-summary').innerHTML = `
-        <div><strong>學生姓名：</strong>${escapeHtml(rec.studentName)}</div>
-        <div><strong>就讀學校：</strong>${escapeHtml(rec.schoolName)}（${escapeHtml(rec.gradeLevel)}）</div>
-      `;
-      const m = document.getElementById('cancel-registration-modal');
-      m?.classList.remove('hidden');
-      m?.classList.add('flex');
-    };
-    window.closeCancelRegistrationModal = function () {
-      const m = document.getElementById('cancel-registration-modal');
-      m?.classList.add('hidden');
-      m?.classList.remove('flex');
-    };
-    window.confirmCancelRegistration = async function (e) {
-      e.preventDefault();
-      const rec = appState.records.find(r => r.id === document.getElementById('cancel-record-id').value);
-      if (!rec) return;
-      rec.regStatus = '🚫 取消報名';
-      rec.failReason = document.getElementById('cancel-reason-input').value.trim() || '家長線上申請取消報名';
-      closeCancelRegistrationModal();
-      syncAllUIViews();
-      await sendUpdateToAppsScript({ action: 'updateStatus', rowNumber: rec.rowNumber, regStatus: rec.regStatus, failReason: rec.failReason });
-      showToast('🚫 已送出取消報名申請並寫回試算表', 'info');
-    };
-
-    window.toggleAppsScriptDrawer = function () {
-      document.getElementById('apps-script-drawer')?.classList.toggle('hidden');
-    };
-    window.saveAppsScriptUrl = function () {
-      const url = String(document.getElementById('apps-script-url-input')?.value || '').trim();
-      if (!url) return;
-      appState.appsScriptUrl = url;
-      showToast('✅ 已儲存 Apps Script 網址', 'success');
-    };
-    window.resetDefaultAppsScriptUrl = function () {
-      appState.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
-      const inp = document.getElementById('apps-script-url-input');
-      if (inp) inp.value = DEFAULT_APPS_SCRIPT_URL;
-      showToast('已恢復內建強制寫回網址', 'info');
-    };
-    window.testAppsScriptConnection = async function () {
-      const res = await sendUpdateToAppsScript({ action: 'ping' });
-      showToast(res.ok ? '✅ Apps Script 雙向連線正常！' : '⚠️ 連線異常，請確認部署權限為「所有人」', res.ok ? 'success' : 'warning');
-    };
-    window.forceFlushPendingSyncNow = async function () {
-      if (!appState.pendingSyncQueue || appState.pendingSyncQueue.length === 0) {
-        showToast('✅ 目前沒有待回傳的異動資料，所有資料皆已嘗試寫回試算表', 'info');
-        return;
-      }
-      updateSyncBadge(`正在強制回傳 ${appState.pendingSyncQueue.length} 筆資料...`, 'warn');
-      const res = await flushPendingSyncQueue();
-      if (res.remaining === 0) {
-        updateSyncBadge(`已強制回傳 ${res.flushed} 筆至 Google Sheet`, 'ok');
-        showToast(`✅ 已成功強制回傳 ${res.flushed} 筆異動資料至 Google 試算表！`, 'success');
+      const res = await sendUpdateToAppsScript({
+        action: 'updateStatus',
+        rowNumber: rec.rowNumber,
+        studentName: rec.studentName,
+        schoolName: rec.schoolName,
+        regStatus: rec.regStatus,
+        failReason: rec.failReason
+      });
+      if (res && res.ok) {
+        showToast('✅ 已更新報名狀態並寫回試算表', 'success');
       } else {
-        updateSyncBadge(`尚有 ${res.remaining} 筆待回傳試算表`, 'warn');
-        showToast(`⚠️ 已回傳 ${res.flushed} 筆，仍有 ${res.remaining} 筆失敗，請確認 Apps Script 網址與部署權限`, 'warning');
+        showToast('⚠️ 本機已更新，但寫回試算表失敗，已排入 30 秒自動重試', 'warning');
       }
     };
     window.saveGoogleSheetSourceConfig = function () {
@@ -5477,7 +5357,9 @@ function getSheetByGid(ss, gid) {
   if (!gid) return null;
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
-    if (String(sheets[i].getSheetId()) === gid) return sheets[i];
+    if (String(sheets[i].getSheetId()) === String(gid)) {
+      return sheets[i];
+    }
   }
   return null;
 }
@@ -5488,15 +5370,27 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 
-    window.copyAppsScriptCode = function () {
-      const codeBox = document.getElementById('apps-script-code-box');
-      const text = codeBox ? codeBox.textContent : APPS_SCRIPT_CODE_TEMPLATE;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('📋 已複製完整 Code.gs 程式碼！', 'success');
-        }).catch(() => fallbackCopyText(text));
+    window.confirmCancelRegistration = async function (e) {
+      e.preventDefault();
+      const rec = appState.records.find(r => r.id === document.getElementById('cancel-record-id').value);
+      if (!rec) return;
+      rec.regStatus = '🚫 取消報名';
+      rec.failReason = document.getElementById('cancel-reason-input').value.trim() || '家長線上申請取消報名';
+      closeCancelRegistrationModal();
+      syncAllUIViews();
+      const res = await sendUpdateToAppsScript({
+        action: 'updateStatus',
+        source: 'cancel_registration',
+        rowNumber: rec.rowNumber,
+        studentName: rec.studentName,
+        schoolName: rec.schoolName,
+        regStatus: rec.regStatus,
+        failReason: rec.failReason
+      });
+      if (res && res.ok) {
+        showToast('🚫 已送出取消報名申請並寫回試算表', 'success');
       } else {
-        fallbackCopyText(text);
+        showToast('⚠️ 取消報名已於本機更新，但寫回試算表失敗，已排入 30 秒自動重試', 'warning');
       }
     };
 
@@ -5506,12 +5400,13 @@ function jsonResponse(obj) {
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('📋 已複製完整 Code.gs 程式碼！', 'success');
-      } catch (e) {
-        showToast('⚠️ 複製失敗，請手動選取程式碼框內容複製', 'warning');
+        showToast('📋 已複製到剪貼簿', 'success');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', 'error');
       }
       document.body.removeChild(ta);
     }
