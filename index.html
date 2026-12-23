@@ -2819,7 +2819,7 @@
     const DEFAULT_GOOGLE_SHEET_GID = '101988920';
     let GOOGLE_SHEET_ID = DEFAULT_GOOGLE_SHEET_ID;
     let GOOGLE_SHEET_GID = DEFAULT_GOOGLE_SHEET_GID;
-    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyfAxNYJaSybE0bVcRP1FjMo9P4VosyfnFfSLEnlqPqzHIWjEH9UJTrrBzdBbQOzKGq-g/exec';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyBgFlFVtIcqMuFLCs6PTk7xC8EOYqS2ryaa2LhwyvXDksF5w4fAhIHfiDEZnm9Bu9X0A/exec';
 
     // =========================================================================
     // 【嚴格鎖定系統密碼設定】僅開放以下指定密碼，不開放其他任何密碼
@@ -5560,7 +5560,13 @@ function jsonResponse(obj) {
       loadPendingSyncQueue();
       try {
         const savedScriptUrl = localStorage.getItem('ntnu_usr_apps_script_url_v1');
-        if (savedScriptUrl) appState.appsScriptUrl = savedScriptUrl;
+        // 若先前存的是舊網址，則自動更新為最新綁定的 Apps Script 網址
+        if (savedScriptUrl && savedScriptUrl !== DEFAULT_APPS_SCRIPT_URL && !savedScriptUrl.includes('AKfycbyfAxNYJaSybE0bVcRP1FjMo9P4VosyfnFfSLEnlqPqzHIWjEH9UJTrrBzdBbQOzKGq-g')) {
+          appState.appsScriptUrl = savedScriptUrl;
+        } else {
+          appState.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+          localStorage.setItem('ntnu_usr_apps_script_url_v1', DEFAULT_APPS_SCRIPT_URL);
+        }
       } catch (e) {}
       const urlInp = document.getElementById('apps-script-url-input');
       if (urlInp) urlInp.value = appState.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
