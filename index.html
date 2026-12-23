@@ -2937,6 +2937,7 @@
     ];
     const ADMIN_ALL_SCHOOLS_CODE = '999999';
     const MANUAL_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//40fbdc15ccf580f1bdbfd4acdc4dfea6';
+    const SCHEDULE_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//42cbdc15ccf580c48465e834162b09f0';
 
     const SCHOOL_CODE_DIRECTORY = {
       '五權國小': '034634',
@@ -5051,8 +5052,8 @@
       const isSchedule = type === 'schedule';
       if (icon) icon.textContent = isSchedule ? '📅' : '📢';
       if (title) title.textContent = isSchedule ? '臺師大USR自然科學實驗營隊｜營隊課表' : '臺師大USR自然科學實驗營隊｜最新公告';
-      const url = MANUAL_NOTION_EMBED_URL;
-      if (body) body.innerHTML = `<iframe src="${url}" width="100%" height="560" frameborder="0" allowfullscreen class="w-full block"></iframe>`;
+      const url = isSchedule ? SCHEDULE_NOTION_EMBED_URL : MANUAL_NOTION_EMBED_URL;
+      if (body) body.innerHTML = `<iframe src="${url}" width="100%" height="600" frameborder="0" allowfullscreen class="w-full block"></iframe>`;
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
     };
