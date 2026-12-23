@@ -990,17 +990,17 @@
             </span>
           </button>
 
-          <!-- 泡泡 3：公告區 -->
+          <!-- 泡泡 3：注意事項 -->
           <button
             type="button"
             onclick="openNoticeNotionModal('announcement')"
             class="notice-bubble bubble-float-3 w-52 h-52 sm:w-60 sm:h-60 flex flex-col items-center justify-center text-center p-6 border-2 border-sky-300/80 shadow-[0_0_35px_rgba(56,189,248,0.35)] hover:shadow-[0_0_50px_rgba(125,211,252,0.75)] focus:outline-none cursor-pointer"
             style="background: radial-gradient(circle at 32% 28%, rgba(224, 242, 254, 0.82) 0%, rgba(56, 189, 248, 0.52) 55%, rgba(3, 105, 161, 0.72) 100%);"
           >
-            <span class="text-4xl sm:text-5xl mb-2 drop-shadow">📢</span>
-            <span class="text-xl sm:text-2xl font-black text-white tracking-wide drop-shadow">公告區</span>
+            <span class="text-4xl sm:text-5xl mb-2 drop-shadow">📌</span>
+            <span class="text-xl sm:text-2xl font-black text-white tracking-wide drop-shadow">注意事項</span>
             <span class="mt-2 inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/20 text-[11px] font-bold text-sky-50">
-              點擊開啟公告
+              點擊開啟注意事項
             </span>
           </button>
         </div>
@@ -2938,6 +2938,7 @@
     const ADMIN_ALL_SCHOOLS_CODE = '999999';
     const MANUAL_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//40fbdc15ccf580f1bdbfd4acdc4dfea6';
     const SCHEDULE_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//42cbdc15ccf580c48465e834162b09f0';
+    const NOTICE_NOTION_EMBED_URL = 'https://topaz-rosemary-f70.notion.site/ebd//433bdc15ccf580d08c08c6f239d697fc';
 
     const SCHOOL_CODE_DIRECTORY = {
       '五權國小': '034634',
@@ -5050,9 +5051,9 @@
       const title = document.getElementById('notice-notion-modal-title');
       const body = document.getElementById('notice-notion-modal-body');
       const isSchedule = type === 'schedule';
-      if (icon) icon.textContent = isSchedule ? '📅' : '📢';
-      if (title) title.textContent = isSchedule ? '臺師大USR自然科學實驗營隊｜營隊課表' : '臺師大USR自然科學實驗營隊｜最新公告';
-      const url = isSchedule ? SCHEDULE_NOTION_EMBED_URL : MANUAL_NOTION_EMBED_URL;
+      if (icon) icon.textContent = isSchedule ? '📅' : '📌';
+      if (title) title.textContent = isSchedule ? '臺師大USR自然科學實驗營隊｜營隊課表' : '臺師大USR自然科學實驗營隊｜注意事項';
+      const url = isSchedule ? SCHEDULE_NOTION_EMBED_URL : NOTICE_NOTION_EMBED_URL;
       if (body) body.innerHTML = `<iframe src="${url}" width="100%" height="600" frameborder="0" allowfullscreen class="w-full block"></iframe>`;
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
